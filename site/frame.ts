@@ -21,12 +21,14 @@ export function load(frame: HTMLIFrameElement, address: string): Promise<Documen
   return new Promise((ready, failed) => {
     const timer = setTimeout(() => failed(new Error("The survey did not load.")), 10_000);
     const loaded = () => {
-      const doc = frame.contentDocument!;
+      const doc = frame.contentDocument;
       // Some browsers announce the empty page of a new frame first.
-      if (doc.URL === "about:blank") return;
+      if (doc?.URL === "about:blank") return;
       frame.removeEventListener("load", loaded);
       clearTimeout(timer);
-      ready(doc);
+      // The browser shows its own error page in the frame, and keeps it closed to this one.
+      if (doc) ready(doc);
+      else failed(new Error("The survey did not load."));
     };
     frame.addEventListener("load", loaded);
     // Replaced, not added to the history: the browser's Back button must leave this page, not change the survey under it.

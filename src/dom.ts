@@ -8,7 +8,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, attributes: Re
   return node;
 }
 
-export function button(text: string, className: string, onClick: () => void, attributes: Record<string, string | boolean | undefined> = {}) {
+export function button(text: string, className: string, onClick: (click: MouseEvent) => void, attributes: Record<string, string | boolean | undefined> = {}) {
   const node = el("button", { type: "button", class: className, ...attributes }, text);
   node.addEventListener("click", onClick);
   return node;

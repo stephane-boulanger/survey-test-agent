@@ -37,7 +37,7 @@ function results(summary: Summary) {
       {},
       ...shown.thresholds.map((t, i) => el("tr", {}, el("th", { scope: "row" }, t.what, el("small", {}, `Target set before the first recorded run: ${t.target}`)), ...summary.models.map((m) => cell(m, i)))),
       el("tr", {}, el("th", { scope: "row" }, "False alarms on the 19 surveys with a bug"), ...summary.models.map((m) => el("td", {}, String(m.falseAlarmsOnBugs)))),
-      el("tr", {}, el("th", { scope: "row" }, "New bugs found, on 8 surveys kept aside (held-out set)", el("small", {}, "Written by another AI agent, which had not seen any result")), ...summary.models.map((m) => el("td", {}, `${m.heldOut.caught} of ${m.heldOut.bugs}`, el("small", {}, falseAlarms(m.heldOut.falseAlarms))))),
+      el("tr", {}, el("th", { scope: "row" }, "New bugs found, on 8 surveys kept aside (held-out set)", el("small", {}, "6 with a bug and 2 without, written by another AI agent that had not seen any result")), ...summary.models.map((m) => el("td", {}, `${m.heldOut.caught} of ${m.heldOut.bugs}`, el("small", {}, falseAlarms(m.heldOut.falseAlarms))))),
       el("tr", {}, el("th", { scope: "row" }, "Cost of testing one survey"), ...summary.models.map((m) => el("td", {}, dollars(m.usdPerSurvey)))),
       el("tr", {}, el("th", { scope: "row" }, "Model time for one survey"), ...summary.models.map((m) => el("td", {}, `${Math.round(m.secondsPerSurvey)} s`))),
     ),

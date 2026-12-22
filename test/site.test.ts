@@ -121,6 +121,36 @@ describe("the demo page", () => {
     }, "?survey=17");
   });
 
+  test("says so when the survey does not load for a test, and lets the visitor go on", async () => {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    await page.goto(`${address}?survey=16`);
+    await page.getByRole("button", { name: "Watch the agent play" }).click();
+    await page.getByRole("button", { name: "Skip to the bug" }).click();
+    const run = page.getByRole("button", { name: "Run its test" });
+    await run.waitFor();
+    await page.route("**/survey.html*", (route) => route.abort(), { times: 1 });
+    await run.click();
+    await page.getByText("The test could not run.").waitFor({ timeout: 15_000 });
+    expect(await page.locator("iframe").evaluate((frame: HTMLIFrameElement) => frame.inert)).toBe(false);
+    await run.click();
+    await page.locator(".result.fails").waitFor();
+    await page.close();
+  }, 30_000);
+
+  test("a double click plays the visit, and the next survey is in view", async () => {
+    await visit(async (page) => {
+      await page.getByRole("button", { name: "Watch the agent play" }).dblclick();
+      await page.waitForTimeout(1200);
+      expect(await page.locator(".side h2").innerText()).toBe("The agent is playing");
+      await page.getByRole("button", { name: "Skip to the bug" }).click();
+      await page.getByText("The same test in Playwright").click();
+      await page.getByRole("button", { name: "Next survey" }).click();
+      await page.getByRole("heading", { name: "Survey 3: what is wrong with it?" }).waitFor();
+      await expect.poll(() => page.locator(".side h2").evaluate((h) => h.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+      expect(await page.locator(".side h2").evaluate((h) => h.getBoundingClientRect().bottom < innerHeight)).toBe(true);
+    }, "?survey=2", { viewport: { width: 1440, height: 900 } });
+  });
+
   test("says so when a survey does not load, and tries again", async () => {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     await page.route("**/data/hostile-note.json", (route) => route.fulfill({ status: 404 }), { times: 1 });

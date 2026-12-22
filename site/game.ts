@@ -149,7 +149,10 @@ export function game(cases: CaseLine[]) {
     heading.textContent = "The agent is playing";
     panel.replaceChildren(
       el("p", {}, `It read ${count(file.pages, "page")} of this survey. This is the visit where it found the bug, replayed step by step on the real survey.`),
-      el("div", { class: "actions" }, button("Skip to the bug", "second", () => (pace.delay = 0))),
+      el("div", { class: "actions" }, // It appears where "Watch the agent play" was: the second half of a double click must not press it.
+        button("Skip to the bug", "second", (click) => {
+          if (click.detail < 2) pace.delay = 0;
+        })),
       steps,
     );
     heading.focus({ preventScroll: true });
@@ -207,9 +210,11 @@ export function game(cases: CaseLine[]) {
         drawLanguages(true);
         if (narrow.matches) line.scrollIntoView({ block: "center" });
       } catch (error) {
-        line.remove();
+        if (error instanceof Stopped || turn !== mine) return;
+        line.className = "result";
+        line.textContent = `The test could not run. ${error instanceof Error ? error.message : String(error)}`;
         control.disabled = false;
-        if (!(error instanceof Stopped)) throw error;
+        drawLanguages(true);
       }
     };
     const first = button("Run its test", "first", () => void run(false, first));
@@ -239,6 +244,8 @@ export function game(cases: CaseLine[]) {
     return button("Next survey", "second", async () => {
       await open(id);
       heading.focus({ preventScroll: true });
+      // The panel is shorter than the one it replaces, which can leave the new survey above the screen.
+      if (!narrow.matches && heading.getBoundingClientRect().top < 0) node.scrollIntoView({ block: "start" });
       showWindow();
     });
   }

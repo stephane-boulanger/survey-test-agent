@@ -179,11 +179,11 @@ describe("the loop", () => {
   });
 
   test("never lets the tested page reach another address", async () => {
-    const html = survey.html.replace("</body>", () => `<img src="http://elsewhere.test/a.png"><script>fetch("http://survey.test/data").catch(() => {})</script></body>`);
+    const html = survey.html.replace("</body>", () => `<img src="http://elsewhere.test/a.png"><script>fetch("http://survey.test/data").catch(() => {}); new WebSocket("ws://elsewhere.test/b");</script></body>`);
     const site = surveySite(survey.browser, html, "clean");
     const session = await site.open("en");
     await session.read();
     await session.close();
-    expect(site.refused.sort()).toEqual(["http://elsewhere.test/a.png", "http://survey.test/data"]);
+    expect(site.refused.sort()).toEqual(["http://elsewhere.test/a.png", "http://survey.test/data", "ws://elsewhere.test/b"]);
   });
 });

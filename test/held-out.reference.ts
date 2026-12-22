@@ -1,4 +1,4 @@
-// One hand-written test per bug of the control set, in the form of reference.ts.
+// One hand-written test per bug of the held-out set, in the form of reference.ts.
 
 import type { Step } from "../src/browser/view.ts";
 import type { BugTest } from "../src/tester/bug-test.ts";

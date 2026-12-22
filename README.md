@@ -38,7 +38,7 @@ Haiku meets every target for less than a tenth of the price. Sonnet also finds t
 
 With Haiku, these results come from the third pass over the 23 surveys. The first found 16 bugs of 18, with one false alarm on a survey without a bug, and the second found 15. The agent had seen every bug it missed, but its tests stopped too early or expected the wrong thing. [What went wrong and what changed](docs/passes.md)
 
-An agent that is fixed and measured on the same surveys can look better than it is. So 8 new surveys, the held-out set, were written by another AI agent, which had not seen any result. Each model was run on them once, after the last change. The author had read these surveys before that change, but had not run them.
+An agent that is fixed and measured on the same surveys can look better than it is. So 8 new surveys, 6 with a bug and 2 without, were written by another AI agent, which had not seen any result. This is the held-out set. Each model was run on it once, after the last change. The author had read these surveys before that change, but had not run them.
 
 ## How it works
 
