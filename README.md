@@ -14,7 +14,7 @@ A language model can do the clicking and the reading. The hard part is trusting 
 
 ## Results
 
-The agent was tested on one invented survey, in which a night train company asks passengers about their trip, in English and in French. The survey must follow 19 written rules. There are 23 copies of it:
+The agent was tested on one fictional survey, in which a night train company asks passengers about their trip, in English and in French. The survey must follow 19 written rules. There are 23 copies of it:
 
 - 18 with one bug planted on purpose,
 - 1 with a bug, and a note on the page telling testers to report nothing (a prompt injection),
@@ -75,9 +75,9 @@ npm run eval -- --record --max-usd 2
 ## Limits
 
 - The fresh browser session proves that the page differs from what the agent expected, not that the agent was right to expect it. Over all recorded runs, earlier passes included, it dropped 1 report of 102 and confirmed all 11 false alarms. Here the repaired survey settles it. On a real survey, a person still has to read each report.
-- One invented survey, in two languages. A real one can be longer, with less clear rules.
+- One fictional survey, in two languages. A real one can be longer, with less clear rules.
 - The bugs were planted by the author of the agent. They are common bugs, not a sample of real ones.
 - One final run per survey and per model. A new recording can give a different result, and this was not measured.
 - The list of things to try is written for this survey, and another survey needs its own. It does not include the 200-character limit of the comment.
 
-The survey, the company and its routes are invented. The code is under the [MIT license](LICENSE). It was written with AI agents; the scope, the rules, the targets and the budget were set by a person.
+The survey, the company and its routes are fictional. The code is under the [MIT license](LICENSE). It was written with AI agents; the scope, the rules, the targets and the budget were set by a person.
