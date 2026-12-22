@@ -40,7 +40,7 @@ Haiku meets every target for less than a tenth of the price. Sonnet also finds t
 
 With Haiku, these results come from the third pass over the 23 surveys. The first found 16 of the 18 bugs, with one false alarm on a survey without a bug; the second found 15. The agent had seen every bug it missed, but its tests stopped too early or expected the wrong thing. [What went wrong and what changed](docs/passes.md)
 
-An agent that is fixed and measured on the same surveys can look better than it is. So 8 new surveys, 6 with a bug and 2 without, were written by another AI agent, which had not seen any result. This is the held-out set. Each model was run on it once, after the last change. The author of the agent had read these surveys before that change, but had not run the agent on them.
+An agent that is fixed and measured on the same surveys can look better than it is. So 8 new surveys, 6 with a bug and 2 without, were written by another AI agent, which had not seen any result. This is the held-out set. Each model was run on it once, after the last change. The AI agent that wrote the code had read these surveys before that change, but had not run the test on them.
 
 ## How it works
 
@@ -78,7 +78,7 @@ npm run eval -- --record --max-usd 2
 
 - The fresh browser session proves that the page differs from what the agent expected, not that the agent was right to expect it. Across all recorded runs, earlier passes included, it dropped 1 of 102 reports and let all 11 false alarms through. Here, running the test on the fixed survey catches them. On a real survey, a person still has to read each report.
 - One fictional survey, in two languages. A real one can be longer, with less clear rules.
-- The bugs were planted by the author of the agent. They are common bugs, not a sample of real ones.
+- The bugs were planted by the AI agent that wrote the code. They are common bugs, not a sample of real ones.
 - One final run per survey and per model. A new recording can give a different result, and this was not measured.
 - The list of things to try is written for this survey, and another survey needs its own. It does not include the 200-character limit of the comment.
 

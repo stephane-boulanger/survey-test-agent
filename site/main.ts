@@ -84,8 +84,8 @@ function limits() {
       {},
       el("li", {}, "The empty browser session proves that the page differs from what the agent expected, not that the agent was right to expect it. Across all recorded runs, earlier passes included, it dropped 1 of 102 reports and let all 11 false alarms through. Here, running the test on the fixed survey catches them. On a real survey, a person still has to read each report."),
       el("li", {}, "One fictional survey of about 13 pages. A real one can be longer and its rules less clear."),
-      el("li", {}, "The bugs were planted by the author of the agent. They are common survey bugs, not a sample of real ones."),
-      el("li", {}, "The author of the agent had read the held-out set before the last change, but had not run the agent on it."),
+      el("li", {}, "The bugs were planted by the AI agent that wrote the code. They are common survey bugs, not a sample of real ones."),
+      el("li", {}, "The AI agent that wrote the code had read the held-out set before the last change, but had not run the test on it."),
       el("li", {}, "A model can answer differently each time. These are single runs, not averages."),
     ),
   );
