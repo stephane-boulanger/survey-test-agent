@@ -1,0 +1,60 @@
+// What a bug report claims, in a form code can check: "after these steps, the page should ...".
+
+import { z } from "zod";
+import { controls, offered, plain, progress, selected, texts, wholeWords, written, type View } from "../browser/view.ts";
+
+export const Expectation = z.union([
+  z.strictObject({ page_should: z.literal("show"), text: z.string().describe("A text the specification asks for and the page lacks.") }),
+  z.strictObject({ page_should: z.literal("not_show"), text: z.string().describe("A text on the page that breaks the specification, copied from the page.") }),
+  z.strictObject({ page_should: z.literal("offer"), answers: z.array(z.string()).describe("Every answer the page should offer, in the right order.") }),
+  z.strictObject({ page_should: z.literal("have_selected"), answers: z.array(z.string()).describe("The answers that should be selected on the page, and no other. Empty when none should be.") }),
+  z.strictObject({ page_should: z.literal("hold_text"), length: z.number().int().describe("How many characters the text field should hold after these steps.") }),
+  z.strictObject({ page_should: z.literal("show_progress_of_at_least"), percent: z.number().int().describe("The progress already reached on the page before.") }),
+]);
+export type Expectation = z.infer<typeof Expectation>;
+
+const same = (a: string[], b: string[]) => a.length === b.length && a.every((text, i) => plain(text) === plain(b[i]!));
+const list = (items: string[]) => items.join(", ") || "none";
+
+/** Everything written on the page, answers and buttons included. */
+const allText = (view: View) => [...texts(view), ...controls(view).flatMap((c) => [c.name, ...(c.options ?? [])])].map(plain);
+
+/** Whether the page meets the expectation, and what it shows instead. */
+export function check(expectation: Expectation, view: View): { met: boolean; found: string } {
+  switch (expectation.page_should) {
+    case "show":
+    case "not_show": {
+      const wanted = plain(expectation.text);
+      const pattern = new RegExp(wholeWords(wanted), "u");
+      const present = wanted !== "" && allText(view).some((text) => pattern.test(text));
+      return { met: present === (expectation.page_should === "show"), found: present ? `The page shows "${expectation.text}".` : `The page does not show "${expectation.text}".` };
+    }
+    case "offer":
+      return { met: same(expectation.answers, offered(view)), found: `The page offers: ${list(offered(view))}.` };
+    case "have_selected":
+      return { met: same([...expectation.answers].map(plain).sort(), selected(view).map(plain).sort()), found: `Selected on the page: ${list(selected(view))}.` };
+    case "hold_text":
+      return { met: written(view).length === expectation.length, found: `The text field holds ${written(view).length} characters.` };
+    case "show_progress_of_at_least": {
+      const shown = progress(view);
+      return { met: shown !== null && shown >= expectation.percent, found: shown === null ? "The page shows no progress." : `The page shows ${shown}%.` };
+    }
+  }
+}
+
+export function sentence(expectation: Expectation): string {
+  switch (expectation.page_should) {
+    case "show":
+      return `The page should show "${expectation.text}".`;
+    case "not_show":
+      return `The page should not show "${expectation.text}".`;
+    case "offer":
+      return `The page should offer, in this order: ${list(expectation.answers)}.`;
+    case "have_selected":
+      return `Selected on the page should be: ${list(expectation.answers)}.`;
+    case "hold_text":
+      return `The text field should hold ${expectation.length} characters.`;
+    case "show_progress_of_at_least":
+      return `The page should show a progress of at least ${expectation.percent}%.`;
+  }
+}

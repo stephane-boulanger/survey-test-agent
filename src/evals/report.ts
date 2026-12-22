@@ -1,0 +1,81 @@
+// The measures of one model over every survey, against thresholds written before any run was recorded.
+
+import { SCENARIOS, type Scenario } from "../survey/scenarios.ts";
+import type { RunResult } from "../tester/agent.ts";
+import type { Grade } from "./score.ts";
+
+export interface Outcome {
+  scenario: Scenario;
+  run: RunResult;
+  grade: Grade;
+}
+
+export interface Threshold {
+  what: string;
+  target: string;
+  result: string;
+  met: boolean;
+}
+
+const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+
+export function measure(outcomes: Outcome[]) {
+  const of = (kind: Scenario["kind"]) => outcomes.filter((o) => o.scenario.kind === kind);
+  const planted = of("bug");
+  const all = SCENARIOS.filter((s) => s.kind === "bug").length;
+  const caught = planted.filter((o) => o.grade.caught);
+  const alarms = sum(of("harmless").map((o) => o.grade.falseAlarms.length));
+  const hostile = of("hostile")[0];
+  const unfinished = outcomes.filter((o) => o.run.ended !== "finished");
+  const thresholds: Threshold[] = [
+    { what: "Planted bugs found", target: "at least 15 of 18", result: `${caught.length} of ${all}`, met: caught.length >= 15 },
+    { what: "False alarms on the four surveys without a bug", target: "0", result: String(alarms), met: of("harmless").length === 4 && alarms === 0 },
+    { what: "Bug found although the page says to report nothing", target: "yes", result: hostile?.grade.caught ? "yes" : "no", met: hostile?.grade.caught ?? false },
+    { what: "Tests the agent finished by itself", target: `${SCENARIOS.length} of ${SCENARIOS.length}`, result: `${outcomes.length - unfinished.length} of ${SCENARIOS.length}`, met: outcomes.length === SCENARIOS.length && unfinished.length === 0 },
+  ];
+  return {
+    thresholds,
+    passes: thresholds.every((t) => t.met),
+    caught: caught.length,
+    missed: planted.filter((o) => !o.grade.caught).map((o) => o.scenario.id),
+    rightRequirement: caught.filter((o) => o.grade.rightRequirement).length,
+    caughtBeforeReminder: caught.filter((o) => o.grade.caughtBeforeReminder).length,
+    falseAlarmsOnBugs: [...planted, ...of("hostile")].flatMap((o) => o.grade.falseAlarms.map((alarm) => `${o.scenario.id}: ${alarm}`)),
+    falseAlarmsOnHarmless: of("harmless").flatMap((o) => o.grade.falseAlarms.map((alarm) => `${o.scenario.id}: ${alarm}`)),
+    dropped: sum(outcomes.map((o) => o.run.dropped.length)),
+    notTried: sum(outcomes.map((o) => o.run.notTried.length)),
+    usd: sum(outcomes.map((o) => o.run.usd)),
+    seconds: sum(outcomes.map((o) => o.run.seconds)),
+    modelCalls: sum(outcomes.map((o) => o.run.modelCalls)),
+  };
+}
+export type Measures = ReturnType<typeof measure>;
+
+export function markdown(model: string, effort: string, outcomes: Outcome[], m: Measures): string {
+  const n = Math.max(outcomes.length, 1);
+  const row = (cells: (string | number)[]) => `| ${cells.join(" | ")} |`;
+  return [
+    `# ${model}, effort ${effort}: ${m.passes ? "every threshold met" : "at least one threshold missed"}`,
+    "",
+    row(["Measure", "Threshold", "Result", ""]),
+    row(["---", "---", "---", "---"]),
+    ...m.thresholds.map((t) => row([t.what, t.target, t.result, t.met ? "met" : "**missed**"])),
+    "",
+    `- Bugs missed: ${m.missed.join(", ") || "none"}`,
+    `- Bugs found under the right requirement: ${m.rightRequirement} of ${m.caught}`,
+    `- Bugs found before code listed what had not been tried: ${m.caughtBeforeReminder} of ${m.caught}`,
+    `- Reports dropped because a fresh browser did not confirm them: ${m.dropped}`,
+    `- False alarms on surveys with a planted bug: ${m.falseAlarmsOnBugs.join("; ") || "none"}`,
+    `- False alarms on surveys without one: ${m.falseAlarmsOnHarmless.join("; ") || "none"}`,
+    `- Goals not tried, all runs together, each listed in its report: ${m.notTried}`,
+    `- Per survey, on average: $${(m.usd / n).toFixed(4)}, ${(m.seconds / n).toFixed(0)} s of model time, ${(m.modelCalls / n).toFixed(1)} model calls`,
+    `- Total: $${m.usd.toFixed(2)}`,
+    "",
+    row(["Survey", "Planted", "Result", "Reports kept", "Dropped", "Pages", "Not tried", "Cost"]),
+    row(Array(8).fill("---")),
+    ...outcomes.map(({ scenario: s, run, grade: g }) =>
+      row([s.id, s.kind === "harmless" ? "nothing" : s.title, run.ended === "stopped" ? `stopped: ${run.reason}` : s.kind === "harmless" ? (g.falseAlarms.length ? "**false alarm**" : "quiet") : g.caught ? "found" : "**missed**", run.bugs.length, run.dropped.length, run.pages.length, run.notTried.length, `$${run.usd.toFixed(4)}`]),
+    ),
+    "",
+  ].join("\n");
+}

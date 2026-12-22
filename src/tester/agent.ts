@@ -1,0 +1,186 @@
+// The agent's loop: the model chooses the next tool, code runs it. Code also holds the limits, reruns every reported
+// bug, and refuses to end while a part of the specification has not been tried.
+
+import type Anthropic from "@anthropic-ai/sdk";
+import type { OpenSurvey, Role, Step } from "../browser/view.ts";
+import { runTest, type BugTest } from "./bug-test.ts";
+import { coverage, type Goal } from "./coverage.ts";
+import { sentence } from "./expectation.ts";
+import { costOf, type Model, type Params } from "./model.ts";
+import { firstMessage, SYSTEM_PROMPT } from "./prompt.ts";
+import { INPUTS, MAX_STEPS_PER_CALL, TOOLS, type ToolName } from "./tools.ts";
+import { pageText, Walks } from "./walk.ts";
+
+export const LIMITS = { modelCalls: 60, steps: 600, reports: 12, reminders: 2 };
+const MAX_TOKENS = 8000;
+/** These models can refuse by mistake; the API then answers with another model, in the same call. */
+const WITH_FALLBACK = new Set(["claude-sonnet-5-6", "claude-opus-5-6"]);
+
+interface ToolAnswer {
+  text: string;
+  failed?: boolean;
+  /** The test is over. */
+  end?: boolean;
+}
+type Tool = (input: unknown) => Promise<ToolAnswer>;
+
+export interface Bug {
+  requirement: string;
+  title: string;
+  /** Number of the page the agent saw it on. */
+  page: number;
+  test: BugTest;
+  roles: Role[];
+  /** What the fresh browser showed instead. */
+  found: string;
+}
+
+/** What happened, in order, for the report and the demo. */
+export type Event =
+  | { type: "note"; text: string }
+  | { type: "open"; lang: "en" | "fr"; page: number }
+  | { type: "play"; steps: Step[]; pages: number[]; error?: string }
+  | { type: "report"; requirement: string; title: string; page: number; expectation: string; confirmed: boolean; answer: string }
+  | { type: "reminder"; missing: string[] }
+  | { type: "finish"; summary: string };
+
+export interface RunResult {
+  ended: "finished" | "stopped";
+  /** Why the run was stopped before the agent finished. */
+  reason?: string;
+  bugs: Bug[];
+  /** Reports the fresh browser did not confirm. Kept for the measures, never shown as bugs. */
+  dropped: { requirement: string; title: string; answer: string }[];
+  tried: Goal[];
+  notTried: Goal[];
+  events: Event[];
+  pages: Walks["pages"];
+  modelCalls: number;
+  steps: number;
+  usd: number;
+  seconds: number;
+}
+
+export async function testSurvey(open: OpenSurvey, model: Model): Promise<RunResult> {
+  const walks = new Walks(open);
+  const bugs: Bug[] = [];
+  const dropped: RunResult["dropped"] = [];
+  const events: Event[] = [];
+  let attempts = 0;
+  let reminders = 0;
+  let modelCalls = 0;
+  let usd = 0;
+  let ms = 0;
+
+  const run: Record<ToolName, Tool> = {
+    async open_survey(raw) {
+      const { language } = INPUTS.open_survey.parse(raw);
+      const page = await walks.open(language);
+      events.push({ type: "open", lang: language, page: page.number });
+      return { text: pageText(page) };
+    },
+
+    async play(raw) {
+      const { steps } = INPUTS.play.parse(raw);
+      if (steps.length > MAX_STEPS_PER_CALL) return { text: `Nothing was done: ${steps.length} steps is more than ${MAX_STEPS_PER_CALL}.`, failed: true };
+      if (walks.stepCount + steps.length > LIMITS.steps) return { text: "Nothing was done: this test has used all its steps. Call finish.", failed: true };
+      const { pages, error } = await walks.play(steps);
+      events.push({ type: "play", steps, pages: pages.map((p) => p.number), ...(error ? { error } : {}) });
+      return { text: [...pages.map(pageText), ...(error ? [error] : [])].join("\n\n") || "No step was given.", failed: error !== undefined };
+    },
+
+    async report_bug(raw) {
+      const { page: number, requirement, title, expectation } = INPUTS.report_bug.parse(raw);
+      const page = walks.pages[number - 1];
+      if (!page) return { text: `There is no page ${number}.`, failed: true };
+      const key = JSON.stringify([requirement, expectation]);
+      if (bugs.some((b) => JSON.stringify([b.requirement, b.test.expectation]) === key)) return { text: "This bug is already recorded." };
+      if (++attempts > LIMITS.reports) return { text: "This test has used all its reports. Call finish.", failed: true };
+      const test: BugTest = { lang: page.lang, steps: page.steps, expectation };
+      const result = await runTest(open, test);
+      const confirmed = result.outcome === "fails";
+      const answer: string =
+        result.outcome === "fails"
+          ? `Confirmed in a fresh browser. ${result.found} Recorded as bug ${bugs.length + 1}.`
+          : result.outcome === "passes"
+            ? `Not recorded: in a fresh browser, after the same steps, the page meets this expectation. ${result.found}`
+            : `Not recorded: step ${result.step} could not be replayed. ${result.error}`;
+      if (result.outcome === "fails") bugs.push({ requirement, title, page: number, test, roles: result.roles, found: result.found });
+      else dropped.push({ requirement, title, answer });
+      events.push({ type: "report", requirement, title, page: number, expectation: sentence(expectation), confirmed, answer });
+      return { text: answer };
+    },
+
+    async finish(raw) {
+      const { summary } = INPUTS.finish.parse(raw);
+      const { missing } = coverage(walks.moves, walks.pages);
+      if (missing.length && reminders < LIMITS.reminders) {
+        reminders++;
+        events.push({ type: "reminder", missing: missing.map((g) => g.what) });
+        return { text: `Not finished. These have not been tried yet:\n${missing.map((g) => `- ${g.what} (${g.requirements.join(", ")})`).join("\n")}\nTry them, then call finish again.` };
+      }
+      events.push({ type: "finish", summary });
+      return { text: "The test is finished.", end: true };
+    },
+  };
+
+  const fallback = WITH_FALLBACK.has(model.name);
+  const base = {
+    model: model.name,
+    max_tokens: MAX_TOKENS,
+    system: SYSTEM_PROMPT,
+    tools: TOOLS as Anthropic.Beta.BetaTool[],
+    thinking: { type: "adaptive" as const },
+    output_config: { effort: model.effort },
+    cache_control: { type: "ephemeral" as const },
+    ...(fallback ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
+  };
+  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content: firstMessage() }];
+
+  const result = (ended: RunResult["ended"], reason?: string): RunResult => {
+    const { done, missing } = coverage(walks.moves, walks.pages);
+    return { ended, ...(reason ? { reason } : {}), bugs, dropped, tried: done, notTried: missing, events, pages: walks.pages, modelCalls, steps: walks.stepCount, usd, seconds: Math.round(ms / 100) / 10 };
+  };
+
+  try {
+    while (modelCalls < LIMITS.modelCalls) {
+      modelCalls++;
+      const reply = await model.call({ ...base, messages: [...messages] } as Params);
+      usd += costOf(reply.served_by, reply.usage);
+      ms += reply.latency_ms;
+      for (const block of reply.content) if (block.type === "text" && block.text.trim()) events.push({ type: "note", text: block.text.trim() });
+      if (reply.stop_reason !== "tool_use" && reply.stop_reason !== "end_turn") return result("stopped", `the model stopped with "${reply.stop_reason}"`);
+      messages.push({ role: "assistant", content: reply.content as Anthropic.Beta.BetaContentBlockParam[] });
+
+      const calls = reply.content.filter((b) => b.type === "tool_use");
+      if (!calls.length) {
+        messages.push({ role: "user", content: "Go on with the test, or call finish if it is done." });
+        continue;
+      }
+      const answers: Anthropic.Beta.BetaToolResultBlockParam[] = [];
+      let end = false;
+      for (const call of calls) {
+        const answer: ToolAnswer = end ? { text: "The test is already finished.", failed: true } : await runSafely(run, call.name, call.input);
+        end ||= answer.end ?? false;
+        answers.push({ type: "tool_result", tool_use_id: call.id, content: answer.text, ...(answer.failed ? { is_error: true } : {}) });
+      }
+      if (end) return result("finished");
+      messages.push({ role: "user", content: answers });
+    }
+    return result("stopped", `the limit of ${LIMITS.modelCalls} model calls was reached`);
+  } finally {
+    await walks.close();
+  }
+}
+
+/** A wrong input goes back to the model as an error it can correct. Any other error stops the run. */
+async function runSafely(run: Record<string, Tool>, name: string, input: unknown): Promise<ToolAnswer> {
+  const tool = Object.hasOwn(run, name) ? run[name] : undefined;
+  if (!tool) return { text: `There is no tool named ${name}.`, failed: true };
+  try {
+    return await tool(input);
+  } catch (error) {
+    if (error instanceof Error && error.name === "ZodError") return { text: `The input is not valid: ${error.message}`, failed: true };
+    throw error;
+  }
+}

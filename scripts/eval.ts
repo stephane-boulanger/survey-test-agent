@@ -1,0 +1,84 @@
+// Runs the agent on every survey and measures it.
+//
+//   node scripts/eval.ts                                      replays the recordings: no key, no network, no cost
+//   node scripts/eval.ts --record --max-usd 2                 records with the real model (needs `ant auth login` or ANTHROPIC_API_KEY)
+//   Options: --model claude-haiku-5-5   --effort low|medium|high   --only id,id   --missing (record what has no recording)
+//            --strict (exit 1 when a threshold is missed)
+
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { parseArgs } from "node:util";
+import { chromium } from "@playwright/test";
+import { bundleSurvey } from "../src/browser/bundle.ts";
+import { surveySite } from "../src/browser/playwright.ts";
+import { markdown, measure, type Outcome } from "../src/evals/report.ts";
+import { grade } from "../src/evals/score.ts";
+import { SCENARIOS, type Scenario } from "../src/survey/scenarios.ts";
+import { testSurvey } from "../src/tester/agent.ts";
+import { Budget, live, recorded, recordingPath, replayed, type Effort } from "../src/tester/model.ts";
+
+const { values: args } = parseArgs({
+  options: {
+    model: { type: "string", default: "claude-haiku-5-5" },
+    effort: { type: "string", default: "medium" },
+    record: { type: "boolean", default: false },
+    missing: { type: "boolean", default: false },
+    only: { type: "string" },
+    "max-usd": { type: "string" },
+    strict: { type: "boolean", default: false },
+  },
+});
+const DIR = "recordings";
+const AT_ONCE = 4;
+const effort = args.effort as Effort;
+if (!["low", "medium", "high"].includes(effort)) throw new Error(`Unknown effort ${effort}`);
+if (args.record && !(Number(args["max-usd"]) > 0)) throw new Error("A recorded run costs money: give its limit with --max-usd.");
+
+const only = args.only?.split(",");
+const scenarios = SCENARIOS.filter((s) => !only || only.includes(s.id));
+const budget = new Budget(Number(args["max-usd"] ?? 0));
+const now = new Date().toISOString();
+const [browser, html] = await Promise.all([chromium.launch(), bundleSurvey()]);
+const outcomes = new Map<string, Outcome>();
+let effortUsed: Effort = effort;
+const failures: string[] = [];
+
+async function runOne(scenario: Scenario) {
+  const isLive = args.record && !(args.missing && existsSync(recordingPath(DIR, args.model, scenario.id)));
+  const model = isLive ? recorded(live(args.model, effort, budget), DIR, scenario.id, now) : replayed(DIR, args.model, scenario.id);
+  effortUsed = model.effort;
+  const site = surveySite(browser, html, scenario.id);
+  const run = await testSurvey(site.open, model);
+  const result = await grade(run, scenario, surveySite(browser, html, "clean").open);
+  outcomes.set(scenario.id, { scenario, run, grade: result });
+  const verdict = scenario.kind === "harmless" ? (result.falseAlarms.length ? "FALSE ALARM" : "quiet") : result.caught ? "found" : "MISSED";
+  console.log(`${verdict.padEnd(12)}${scenario.id.padEnd(22)}${run.ended}, ${run.bugs.length} kept, ${run.dropped.length} dropped, ${run.pages.length} pages, ${run.modelCalls} calls, $${run.usd.toFixed(4)}`);
+}
+
+const queue = [...scenarios];
+await Promise.all(
+  Array.from({ length: AT_ONCE }, async () => {
+    for (let s = queue.shift(); s; s = queue.shift()) {
+      try {
+        await runOne(s);
+      } catch (error) {
+        failures.push(`${s.id}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+  }),
+);
+await browser.close();
+
+const inOrder = scenarios.flatMap((s) => outcomes.get(s.id) ?? []);
+if (inOrder.length) {
+  const measures = measure(inOrder);
+  const text = markdown(args.model, effortUsed, inOrder, measures);
+  mkdirSync("out", { recursive: true });
+  writeFileSync(`out/eval-${args.model}.md`, text);
+  writeFileSync(`out/eval-${args.model}.json`, JSON.stringify({ model: args.model, measures, outcomes: inOrder }, null, 1));
+  console.log(`\n${text.split("\n").slice(0, 18).join("\n")}`);
+  if (args.strict && (!measures.passes || failures.length)) process.exitCode = 1;
+}
+if (failures.length) {
+  console.error(`\nNot run:\n${failures.map((f) => `- ${f}`).join("\n")}`);
+  process.exitCode = 1;
+}
