@@ -42,8 +42,6 @@ export async function grade(run: RunResult, scenario: Scenario, openRepaired: Op
   const verdicts = await Promise.all(run.bugs.map((bug) => verdict(bug, scenario, openRepaired)));
   const are = (wanted: Verdict) => run.bugs.filter((_, i) => verdicts[i] === wanted);
   const good = are("planted");
-  const reminder = run.events.findIndex((e) => e.type === "reminder");
-  const early = run.events.slice(0, reminder < 0 ? undefined : reminder).filter((e) => e.type === "report" && e.confirmed).length;
   const line = (b: Bug) => `${b.requirement}: ${b.title}`;
   return {
     verdicts,
@@ -51,6 +49,6 @@ export async function grade(run: RunResult, scenario: Scenario, openRepaired: Op
     rightRequirement: good.some((b) => scenario.breaks.includes(b.requirement)),
     falseAlarms: are("false alarm").map(line),
     unclear: are("unclear").map(line),
-    caughtBeforeReminder: run.bugs.slice(0, early).some((b) => good.includes(b)),
+    caughtBeforeReminder: good.some((b) => b.early),
   };
 }

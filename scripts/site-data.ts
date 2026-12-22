@@ -43,7 +43,7 @@ function line(event: Event): CaseFile["log"][number] | null {
     case "play":
       return { kind: "play", text: event.steps.map((s) => (s.do === "write" ? `“${s.text.length > 30 ? `${s.text.slice(0, 30)}…` : s.text}”` : s.target)).join(" → ") };
     case "report":
-      return { kind: "report", text: `${event.confirmed ? "Reported" : "Tried to report"} ${event.requirement}: ${event.title}${event.confirmed ? "" : ". Not kept"}` };
+      return { kind: "report", text: `${event.confirmed ? (event.replaces === null ? "Reported" : "Corrected its report on") : "Tried to report"} ${event.requirement}: ${event.title}${event.confirmed ? "" : ". Not kept"}` };
     case "reminder":
       return { kind: "reminder", text: `Code listed ${event.missing.length} ${event.missing.length === 1 ? "thing" : "things"} not tried yet` };
     case "finish":

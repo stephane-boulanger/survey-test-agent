@@ -9,7 +9,11 @@ import type { SeenPage } from "./walk.ts";
 const wordsOf = (view: View) => [...texts(view), ...controls(view).flatMap((c) => [c.name, ...(c.options ?? [])])];
 
 /** Why the report cannot be checked, or null when it can. */
-export function wordingProblem(expectation: Expectation, pages: SeenPage[]): string | null {
+export function wordingProblem(expectation: Expectation, page: SeenPage, pages: SeenPage[]): string | null {
+  if (expectation.page_should === "hold_text") {
+    const here = page.steps.slice(page.steps.findLastIndex((s) => s.do === "press") + 1);
+    return here.some((s) => s.do === "write") ? null : `Nothing was written on page ${page.number}. Write the text, end the call to play there, and report the page it returns.`;
+  }
   if (expectation.page_should === "show_progress_of_at_least") {
     return pages.some((p) => progress(p.view) === expectation.percent) ? null : `No page you have seen shows ${expectation.percent}%. Give the progress of the page before.`;
   }

@@ -10,7 +10,7 @@ import type { Model, Params } from "./model.ts";
 import { LIMITS } from "./limits.ts";
 import { firstMessage, SYSTEM_PROMPT } from "./prompt.ts";
 import { INPUTS, MAX_STEPS_PER_CALL, TOOLS, type ToolName } from "./tools.ts";
-import { pageText, Walks } from "./walk.ts";
+import { endOf, pageText, Walks } from "./walk.ts";
 import { wordingProblem } from "./wording.ts";
 
 const MAX_TOKENS = 16_000;
@@ -36,6 +36,8 @@ export interface Bug {
   used: Used[];
   /** What the fresh browser showed instead. */
   found: string;
+  /** Reported before code first listed what had not been tried. */
+  early: boolean;
 }
 
 /** What happened, in order, for the report and the demo. */
@@ -43,7 +45,7 @@ export type Event =
   | { type: "note"; text: string }
   | { type: "open"; lang: "en" | "fr"; page: number }
   | { type: "play"; steps: Step[]; pages: number[]; error?: string }
-  | { type: "report"; requirement: string; title: string; page: number; expectation: string; confirmed: boolean; answer: string }
+  | { type: "report"; requirement: string; title: string; page: number; expectation: string; confirmed: boolean; replaces: number | null; answer: string }
   | { type: "reminder"; missing: string[] }
   | { type: "finish"; summary: string };
 
@@ -97,15 +99,16 @@ export async function testSurvey(open: OpenSurvey, model: Model): Promise<RunRes
     },
 
     async report_bug(raw) {
-      const { page: number, requirement, title, expectation } = INPUTS.report_bug.parse(raw);
+      const { page: number, requirement, title, expectation, replaces } = INPUTS.report_bug.parse(raw);
       const page = walks.pages[number - 1];
       if (!page) return { text: `There is no page ${number}.`, failed: true };
+      if (replaces !== null && !bugs[replaces - 1]) return { text: `There is no bug ${replaces} to replace.`, failed: true };
       const key = JSON.stringify([requirement, expectation]);
-      if (bugs.some((b) => JSON.stringify([b.requirement, b.test.expectation]) === key)) return { text: "This bug is already recorded." };
-      const problem = wordingProblem(expectation, walks.pages);
+      if (replaces === null && bugs.some((b) => JSON.stringify([b.requirement, b.test.expectation]) === key)) return { text: "This bug is already recorded." };
+      const problem = wordingProblem(expectation, page, walks.pages);
       if (problem) {
         reworded++;
-        events.push({ type: "report", requirement, title, page: number, expectation: sentence(expectation), confirmed: false, answer: problem });
+        events.push({ type: "report", requirement, title, page: number, expectation: sentence(expectation), confirmed: false, replaces, answer: problem });
         return { text: `Not checked. ${problem}`, failed: true };
       }
       if (++attempts > LIMITS.reports) return { text: "This test has used all its reports. Call finish.", failed: true };
@@ -114,13 +117,13 @@ export async function testSurvey(open: OpenSurvey, model: Model): Promise<RunRes
       const confirmed = result.outcome === "fails";
       const answer: string =
         result.outcome === "fails"
-          ? `Confirmed in a fresh browser. ${result.found} Recorded as bug ${bugs.length + 1}.`
+          ? `Confirmed in a fresh browser. The test ends ${endOf(page)} ${result.found} Recorded as bug ${replaces ?? bugs.length + 1}${replaces === null ? "" : ", in place of the earlier report"}.`
           : result.outcome === "passes"
             ? `Not recorded: in a fresh browser, after the same steps, the page meets this expectation. ${result.found}`
             : `Not recorded: step ${result.step} could not be replayed. ${result.error}`;
-      if (result.outcome === "fails") bugs.push({ requirement, title, page: number, test, used: result.used, found: result.found });
+      if (result.outcome === "fails") bugs.splice(replaces === null ? bugs.length : replaces - 1, replaces === null ? 0 : 1, { requirement, title, page: number, test, used: result.used, found: result.found, early: reminders === 0 });
       else dropped.push({ requirement, title, answer });
-      events.push({ type: "report", requirement, title, page: number, expectation: sentence(expectation), confirmed, answer });
+      events.push({ type: "report", requirement, title, page: number, expectation: sentence(expectation), confirmed, replaces, answer });
       return { text: answer };
     },
 

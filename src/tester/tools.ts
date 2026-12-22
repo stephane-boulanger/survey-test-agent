@@ -17,10 +17,11 @@ export const INPUTS = {
   open_survey: z.strictObject({ language: z.enum(["en", "fr"]) }),
   play: z.strictObject({ steps: z.array(Step) }),
   report_bug: z.strictObject({
-    page: z.number().int().describe("The number of the page where the bug shows."),
+    page: z.number().int().describe("The number of the page where the test ends: the one that shows the fault. When the survey wrongly accepts, refuses, clears or cuts something, that is the page after the action, not the page before it."),
     requirement: z.enum(REQUIREMENT_IDS as [string, ...string[]]),
     title: z.string().describe("The bug in one short sentence, for the person who will fix it."),
     expectation: Expectation,
+    replaces: z.number().int().nullable().describe("The number of a recorded bug that this report corrects, or null for a new bug."),
   }),
   finish: z.strictObject({ summary: z.string().describe("Two or three sentences: what you tested and what you found.") }),
 };
@@ -29,7 +30,7 @@ export type ToolName = keyof typeof INPUTS;
 const DESCRIPTIONS: Record<ToolName, string> = {
   open_survey: "Opens the survey from its first page in a new browser, in English (en) or in French (fr). Answers from earlier visits are gone. Returns the first page.",
   play: `Does the steps in order, at most ${MAX_STEPS_PER_CALL}, and returns the page after each button press and after the last step, each with its number. Between two presses, only the answers held when the button was pressed are shown. It stops at the first step the page does not allow and says why.`,
-  report_bug: "Reports a bug seen on a page. The steps that led to that page are replayed in a fresh browser and the expectation is checked there. The bug is recorded only if the expectation is not met.",
+  report_bug: "Reports a bug seen on a page. The steps that led to that page are replayed in a fresh browser and the expectation is checked there. The bug is recorded only if the expectation is not met. The answer says where the test ended: if the fault does not show there, report it again on the right page and give the number of the bug it replaces.",
   finish: "Ends the test. If parts of the specification have not been tried, returns the list instead.",
 };
 

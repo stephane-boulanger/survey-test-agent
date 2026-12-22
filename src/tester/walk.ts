@@ -93,4 +93,12 @@ function answersOn(view: View, button: string): string {
   return `after <${button}> with ${answers}`;
 }
 
+/** Where a test that leads to this page ends, in words. */
+export function endOf(page: SeenPage): string {
+  const last = page.steps.at(-1);
+  if (!last) return "on the first page, before any answer.";
+  if (last.do === "press") return `on page ${page.number}, ${page.arrivedWith}, before any answer there.`;
+  return `on page ${page.number}, after ${last.do === "write" ? `a text of ${last.text.length} characters was written` : `${last.target} was chosen`}, before any button.`;
+}
+
 export const pageText = (page: SeenPage) => `Page ${page.number} (${page.lang === "en" ? "English" : "French"}${page.arrivedWith ? `, ${page.arrivedWith}` : ""})\n${describe(page.view)}`;
