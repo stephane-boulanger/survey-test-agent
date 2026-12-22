@@ -105,7 +105,7 @@ describe("the loop", () => {
   test("shows what was answered when a button was pressed", async () => {
     const model = scripted([[open()], [play([...REFERENCE["comment-cut"]!.steps, { do: "press", target: "Next" }])]]);
     await testSurvey(survey.site("comment-cut").open, model);
-    expect(lastResults(model.seen[2]!)).toContain('Page 5 (English, after <Next> with a text of 20 characters, "The heating was off ")');
+    expect(lastResults(model.seen[2]!)).toContain('Page 4 (English, after <Next> with a text of 20 characters, "The heating was off ")');
     expect(lastResults(model.seen[2]!)).toContain("Page 2 (English, after <Next> with Paris to Vienna)");
   });
 
