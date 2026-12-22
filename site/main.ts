@@ -18,10 +18,10 @@ function how() {
     el(
       "ol",
       { class: "chain" },
-      step("Model", "Plays the survey", "It reads the 19 rules, picks its own answers and goes through the survey in English and in French."),
+      step("Model", "Takes the survey", "It reads the 19 rules, picks its own answers and goes through the survey in English and in French."),
       step("Model", "Writes a test", "For each bug: the language, the steps from the first page, and what the page should show."),
       step("Code", "Runs it from a fresh start", "The steps are replayed in an empty browser session, with nothing kept from the agent’s visit. A bug that does not show again is dropped."),
-      step("Code", "Lists what was not tried", "47 things to try are tracked: every branch, both sides of every score limit, every refusal, every question in French. The agent is reminded of what it skipped, at most twice."),
+      step("Code", "Lists what was not tried", "47 things to try are tracked: every branch, both sides of every score limit, every error message, every question in French. The agent is reminded of what it skipped, at most twice."),
     ),
   );
 }
@@ -46,7 +46,7 @@ function results(summary: Summary) {
     "section",
     { class: "results", "aria-labelledby": "results" },
     el("h2", { id: "results" }, "Measured on bugs planted on purpose"),
-    el("p", { class: "lead" }, "The 23 surveys are copies of one fictional survey: 18 with one planted bug, 1 with a bug and a note on the page telling testers to report nothing, and 4 with no bug. A report counts only if its test fails on the survey with the bug and passes once that bug is repaired. No model grades another model."),
+    el("p", { class: "lead" }, "The 23 surveys are copies of one fictional survey: 18 with one planted bug, 1 with a bug and a note on the page telling testers to report nothing, and 4 with no bug. A report counts only if its test fails on the survey with the bug and passes once that bug is fixed. No model grades another model."),
     el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Results by model" }, table),
     el("p", { class: "note" }, `Recorded on ${summary.recorded}, one run per survey. The game above shows ${name(summary.chosen)}.`),
   );
@@ -82,10 +82,10 @@ function limits() {
     el(
       "ul",
       {},
-      el("li", {}, "The empty browser session proves that the page differs from what the agent expected, not that the agent was right to expect it. Over all recorded runs, earlier passes included, it dropped 1 report of 102 and confirmed all 11 false alarms. Here the repaired survey settles it. On a real survey, a person still has to read each report."),
+      el("li", {}, "The empty browser session proves that the page differs from what the agent expected, not that the agent was right to expect it. Across all recorded runs, earlier passes included, it dropped 1 of 102 reports and let all 11 false alarms through. Here, running the test on the fixed survey catches them. On a real survey, a person still has to read each report."),
       el("li", {}, "One fictional survey of about 13 pages. A real one can be longer and its rules less clear."),
       el("li", {}, "The bugs were planted by the author of the agent. They are common survey bugs, not a sample of real ones."),
-      el("li", {}, "The author had read the held-out set before the last change to the agent, but had not run it."),
+      el("li", {}, "The author of the agent had read the held-out set before the last change, but had not run the agent on it."),
       el("li", {}, "A model can answer differently each time. These are single runs, not averages."),
     ),
   );
@@ -100,13 +100,13 @@ async function start() {
     el(
       "main",
       {},
-      el("div", { class: "night" }, el("div", { class: "hero" }, el("h1", {}, "Find the bug before the agent does"), el("p", {}, "An AI agent tested 23 copies of one survey in a real browser. Most have a planted bug. For each bug it found, it wrote a test that proves it. Each number below is one copy, lit when the agent was right.")), play.node),
+      el("div", { class: "night" }, el("div", { class: "hero" }, el("h1", {}, "Find the bug before the agent does"), el("p", {}, "An AI agent tested 23 copies of one survey in a real browser. It found the bug in all 19 that have one, with no false alarm, and wrote a test that proves each bug. Pick a number and look for the bug yourself.")), play.node),
       how(),
       results(summary),
       lessons(),
       limits(),
     ),
-    el("footer", {}, el("p", {}, "Velane Night Trains, its routes and its survey are fictional."), link(REPO, "Read how it works")),
+    el("footer", {}, el("p", {}, "A project by ", link("https://github.com/stephane-boulanger", "Stéphane Boulanger"), ". Velane Night Trains, its routes and its survey are fictional."), link(REPO, "Read how it works")),
   );
   const asked = new URLSearchParams(location.search).get("survey");
   await play.open((summary.cases.find((c) => String(c.number) === asked) ?? summary.cases[0]!).id);

@@ -40,7 +40,7 @@ describe("the demo page", () => {
   test.concurrent.for(cases)("survey $number", async ({ id, number }) => {
     const file = caseFile(id);
     await visit(async (page) => {
-      await page.getByRole("button", { name: "Watch the agent play" }).click();
+      await page.getByRole("button", { name: "Watch the agent test it" }).click();
       if (!file.report) {
         await page.getByText("Everything the agent did").waitFor();
         return;
@@ -50,7 +50,7 @@ describe("the demo page", () => {
       await page.getByRole("heading", { name: file.report.title }).waitFor({ timeout: 20_000 });
       await page.getByRole("button", { name: "Run its test" }).click();
       await page.locator(".result.fails").waitFor({ timeout: 20_000 });
-      await page.getByRole("button", { name: "Repair the bug and run it again" }).click();
+      await page.getByRole("button", { name: "Fix the bug and run the test again" }).click();
       await page.locator(".result.passes").waitFor({ timeout: 20_000 });
     }, `?survey=${number}`);
   });
@@ -72,7 +72,7 @@ describe("the demo page", () => {
 
   test("leaving a visit half way stops it", async () => {
     await visit(async (page) => {
-      await page.getByRole("button", { name: "Watch the agent play" }).click();
+      await page.getByRole("button", { name: "Watch the agent test it" }).click();
       await page.getByRole("button", { name: /^Survey 4,/ }).click();
       await page.getByRole("heading", { name: "Survey 4: what is wrong with it?" }).waitFor();
       await page.waitForTimeout(1200);
@@ -83,7 +83,7 @@ describe("the demo page", () => {
 
   test("nothing the visitor does during a replay changes its result", async () => {
     await visit(async (page) => {
-      await page.getByRole("button", { name: "Watch the agent play" }).click();
+      await page.getByRole("button", { name: "Watch the agent test it" }).click();
       expect(await page.locator("iframe").evaluate((frame: HTMLIFrameElement) => frame.inert)).toBe(true);
       const { x, y } = (await page.frameLocator("iframe").getByRole("button", { name: "Next" }).boundingBox())!;
       for (let i = 0; i < 3; i++) await page.mouse.click(x + 10, y + 10);
@@ -97,7 +97,7 @@ describe("the demo page", () => {
   test("a replay leaves the focus, the scroll and the history of the page alone", async () => {
     await visit(async (page) => {
       const entries = await page.evaluate(() => history.length);
-      await page.getByRole("button", { name: "Watch the agent play" }).click();
+      await page.getByRole("button", { name: "Watch the agent test it" }).click();
       const skip = page.getByRole("button", { name: "Skip to the bug" });
       await skip.focus();
       await page.evaluate(() => scrollTo(0, 1300));
@@ -112,7 +112,7 @@ describe("the demo page", () => {
 
   test("the test plays in its own language, whatever the visitor chose since", async () => {
     await visit(async (page) => {
-      await page.getByRole("button", { name: "Watch the agent play" }).click();
+      await page.getByRole("button", { name: "Watch the agent test it" }).click();
       await page.getByRole("button", { name: "Skip to the bug" }).click();
       await page.getByRole("button", { name: "English" }).click();
       await page.getByRole("button", { name: "Run its test" }).click();
@@ -124,7 +124,7 @@ describe("the demo page", () => {
   test("says so when the survey does not load for a test, and lets the visitor go on", async () => {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     await page.goto(`${address}?survey=16`);
-    await page.getByRole("button", { name: "Watch the agent play" }).click();
+    await page.getByRole("button", { name: "Watch the agent test it" }).click();
     await page.getByRole("button", { name: "Skip to the bug" }).click();
     const run = page.getByRole("button", { name: "Run its test" });
     await run.waitFor();
@@ -139,9 +139,9 @@ describe("the demo page", () => {
 
   test("a double click plays the visit, and the next survey is in view", async () => {
     await visit(async (page) => {
-      await page.getByRole("button", { name: "Watch the agent play" }).dblclick();
+      await page.getByRole("button", { name: "Watch the agent test it" }).dblclick();
       await page.waitForTimeout(1200);
-      expect(await page.locator(".side h2").innerText()).toBe("The agent is playing");
+      expect(await page.locator(".side h2").innerText()).toBe("The agent is testing");
       await page.getByRole("button", { name: "Skip to the bug" }).click();
       await page.getByText("The same test in Playwright").click();
       await page.getByRole("button", { name: "Next survey" }).click();
@@ -155,7 +155,7 @@ describe("the demo page", () => {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     await page.route("**/data/hostile-note.json", (route) => route.fulfill({ status: 404 }), { times: 1 });
     await page.goto(address);
-    await page.getByRole("button", { name: "Watch the agent play" }).click();
+    await page.getByRole("button", { name: "Watch the agent test it" }).click();
     await page.getByRole("button", { name: /^Survey 9,/ }).click();
     await page.getByRole("heading", { name: "This survey could not load" }).waitFor();
     await page.getByRole("button", { name: "Try again" }).click();
@@ -168,7 +168,7 @@ describe("the demo page", () => {
       for (const { number, id } of cases.filter((c) => ["back-forgets", "none-with-others", "route-missing"].includes(c.id))) {
         await page.getByRole("button", { name: new RegExp(`^Survey ${number},`) }).click();
         await page.getByRole("heading", { name: `Survey ${number}: what is wrong with it?` }).waitFor();
-        await page.getByRole("button", { name: "Watch the agent play" }).click();
+        await page.getByRole("button", { name: "Watch the agent test it" }).click();
         if (caseFile(id).report!.test.steps.length) await page.getByRole("button", { name: "Skip to the bug" }).click();
         await page.getByRole("button", { name: "Run its test" }).waitFor();
         expect(await page.locator(".panel").innerText()).toMatch(/The test it wrote\. (After \d+ steps, the page|The page) should /);
@@ -183,7 +183,7 @@ describe("the demo page", () => {
       expect(await tooWide()).toBe(0);
       const cut = await page.locator(".train button").evaluateAll((all) => all.filter((b) => b.scrollWidth > b.clientWidth).length);
       expect(cut).toBe(0);
-      await page.getByRole("button", { name: "Watch the agent play" }).click();
+      await page.getByRole("button", { name: "Watch the agent test it" }).click();
       await page.getByRole("button", { name: "Skip to the bug" }).click();
       await page.getByText("The same test in Playwright").click();
       expect(await tooWide()).toBe(0);

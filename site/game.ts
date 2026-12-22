@@ -110,8 +110,8 @@ export function game(cases: CaseLine[]) {
       verdict.replaceChildren(right ? `Yes. ${file.kind === "harmless" ? "This one has no bug." : `${file.title}.`}` : chosen === NOTHING ? "There is a bug in this one." : `Not ${chosen}. This survey follows that rule.`);
     };
     return [
-      el("p", {}, "Play the survey, then pick the rule it breaks. Four of the 23 surveys have no bug."),
-      el("div", { class: "actions" }, button("Watch the agent play", "first", () => void agent()), button("Check my answer", "second", answer)),
+      el("p", {}, "Take the survey, then pick the rule it breaks. Four of the 23 surveys have no bug."),
+      el("div", { class: "actions" }, button("Watch the agent test it", "first", () => void agent()), button("Check my answer", "second", answer)),
       verdict,
       rules,
       score,
@@ -146,10 +146,10 @@ export function game(cases: CaseLine[]) {
       },
       stopped: () => turn !== mine,
     };
-    heading.textContent = "The agent is playing";
+    heading.textContent = "The agent is testing";
     panel.replaceChildren(
       el("p", {}, `It read ${count(file.pages, "page")} of this survey. This is the visit where it found the bug, replayed step by step on the real survey.`),
-      el("div", { class: "actions" }, // It appears where "Watch the agent play" was: the second half of a double click must not press it.
+      el("div", { class: "actions" }, // It appears where "Watch the agent test it" was: the second half of a double click must not press it.
         button("Skip to the bug", "second", (click) => {
           if (click.detail < 2) pace.delay = 0;
         })),
@@ -183,7 +183,7 @@ export function game(cases: CaseLine[]) {
       control.disabled = true;
       lang = report.test.lang;
       drawLanguages(false);
-      windowTitle.textContent = repaired ? "Its test, on the repaired survey" : "Its test, on this survey";
+      windowTitle.textContent = repaired ? "Its test, on the fixed survey" : "Its test, on this survey";
       const line = el("p", { class: "result" }, "Running…");
       control.before(line);
       try {
@@ -196,14 +196,14 @@ export function game(cases: CaseLine[]) {
         }
         const passes = result.outcome === "passes";
         line.className = `result ${passes ? "passes" : "fails"}`;
-        line.replaceChildren(el("b", {}, passes ? "Passes" : "Fails"), ` on the ${repaired ? "repaired survey" : "survey"}. ${result.found}`);
+        line.replaceChildren(el("b", {}, passes ? "Passes" : "Fails"), ` on the ${repaired ? "fixed survey" : "survey"}. ${result.found}`);
         live.textContent = line.textContent;
         if (repaired) {
           const proof = el("p", { class: "proof", tabindex: "-1" }, "So this bug is what makes it fail. That is how every report is graded.");
           control.replaceWith(proof);
           proof.focus({ preventScroll: true });
         } else {
-          const second = button("Repair the bug and run it again", "first", () => void run(true, second));
+          const second = button("Fix the bug and run the test again", "first", () => void run(true, second));
           control.replaceWith(second);
           second.focus({ preventScroll: true });
         }

@@ -42,14 +42,14 @@ async function follow(done: () => Promise<boolean>, seconds: number) {
 }
 
 await shot(1.8);
-await page.getByRole("button", { name: "Watch the agent play" }).click();
+await page.getByRole("button", { name: "Watch the agent test it" }).click();
 const run = page.getByRole("button", { name: "Run its test" });
 await follow(() => run.isVisible(), 0.3);
 await shot(2.6);
 await run.click();
-await page.getByRole("button", { name: /^Repair/ }).waitFor();
+await page.getByRole("button", { name: /^Fix the bug/ }).waitFor();
 await shot(2.2);
-await page.getByRole("button", { name: /^Repair/ }).click();
+await page.getByRole("button", { name: /^Fix the bug/ }).click();
 await page.locator(".result.passes").waitFor();
 await shot(3.2);
 
