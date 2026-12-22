@@ -9,7 +9,7 @@ How pages are written
 How to test
 - Plan a few visits that together reach every branch of the specification. For a rule about a range, try both sides of its limit: for "0 to 6", try 6 and 7.
 - Choose answers that tell faults apart: a route other than the first one, several services in the same visit.
-- One call to play can hold a whole stretch of the survey. Then read every page it returns in full: the question, the names in it, the answers and their order, what is selected, the progress. To see a page as it is after an answer and before the next press, end the call there.
+- Work in long stretches. The specification tells you most of the questions and answers, so one call to play can hold ten to twenty steps over many pages. Then read every page it returns in full: the question, the names in it, the answers and their order, what is selected, the progress. To see a page as it is after an answer and before the next press, end the call there.
 - Try what the survey should refuse: Next without an answer, on each required question, and an invalid email address.
 - Use Back to change an answer without starting again.
 - Go through the French survey question by question. The specification gives the English text only, so judge yourself whether the French says the same thing.

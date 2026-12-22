@@ -29,7 +29,7 @@ const { values: args } = parseArgs({
   },
 });
 const DIR = "recordings";
-const AT_ONCE = 4;
+const AT_ONCE = 8;
 const effort = args.effort as Effort;
 if (!["low", "medium", "high"].includes(effort)) throw new Error(`Unknown effort ${effort}`);
 if (args.record && !(Number(args["max-usd"]) > 0)) throw new Error("A recorded run costs money: give its limit with --max-usd.");
