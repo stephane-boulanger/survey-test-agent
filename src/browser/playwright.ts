@@ -1,5 +1,5 @@
 // The survey in a real browser. Every session gets a fresh browser context, and the survey is served from memory at one
-// made-up address: a request to any other place is refused and counted.
+// test address: a request to any other place is refused and counted.
 
 import type { Browser, ElementHandle } from "@playwright/test";
 import { pageReader } from "./reader.ts";

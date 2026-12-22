@@ -1,5 +1,5 @@
-// The invented survey, as it should be: Velane Night Trains asks its passengers about their night.
-// The company, the routes and every text were made up for this project.
+// The fictional survey, as it should be: Velane Night Trains asks its passengers about their night.
+// The company, the routes and every text are fictional.
 
 import type { ChoiceQuestion, Option, Survey, Text } from "./types.ts";
 
