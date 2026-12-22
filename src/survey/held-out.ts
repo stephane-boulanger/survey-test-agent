@@ -1,4 +1,4 @@
-// The control set: copies of the survey that played no part in tuning the tester. They are run once, when the tester
+// The held-out set: copies of the survey that played no part in tuning the tester. They are run once, when the tester
 // is final. They are in none of the lists of scenarios.ts, so no ordinary run picks them up.
 
 import { bug, choice, harmless, question, type Scenario } from "./scenario.ts";

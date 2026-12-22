@@ -1,9 +1,10 @@
 // Builds the survey into one HTML text, script and styles included, so a test needs neither a server nor a port.
 
+import { fileURLToPath } from "node:url";
 import { build } from "vite";
 
 export async function bundleSurvey(): Promise<string> {
-  const root = new URL("../..", import.meta.url).pathname;
+  const root = fileURLToPath(new URL("../..", import.meta.url));
   const result = await build({ root, configFile: false, logLevel: "error", build: { write: false, rollupOptions: { input: `${root}survey.html` }, modulePreload: false } });
   const output = (Array.isArray(result) ? result : [result]).flatMap((r) => ("output" in r ? r.output : []));
   const page = output.find((f) => f.type === "asset" && f.fileName.endsWith(".html"));

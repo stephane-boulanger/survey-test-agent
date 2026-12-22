@@ -1,5 +1,6 @@
 // Before a report is replayed, its words are checked. The agent may only expect words that exist: in the specification
 // or on a page it has seen. Without this, its own translation of a French answer would always look like a bug.
+// Selected answers are not checked.
 
 import { plain, progress, texts, controls, wholeWords, type View } from "../browser/view.ts";
 import { specText } from "../survey/spec.ts";

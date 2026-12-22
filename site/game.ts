@@ -6,14 +6,17 @@ import type { Step } from "../src/browser/view.ts";
 import { REQUIREMENTS } from "../src/survey/spec.ts";
 import type { Lang } from "../src/survey/types.ts";
 import { playwrightCode, runTest } from "../src/tester/bug-test.ts";
-import { sentence } from "../src/tester/expectation.ts";
+import { sentence, type Expectation } from "../src/tester/expectation.ts";
 import { loadCase, type CaseFile, type CaseLine } from "./data.ts";
 import { frameSurvey, load, Stopped, surveyAddress } from "./frame.ts";
 
 const NOTHING = "none";
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const narrow = matchMedia("(max-width: 980px)");
-const pages = (n: number) => `${n} ${n === 1 ? "page" : "pages"}`;
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+/** What the page should do, ready to follow "After 12 steps,". */
+const should = (e: Expectation) => (e.page_should === "have_selected" ? `the page should show as selected: ${e.answers.join(", ") || "nothing"}.` : lowerFirst(sentence(e)));
 /** A long visit plays faster, so that none lasts more than about ten seconds. */
 const pause = (steps: number, longest: number, total: number) => Math.min(longest, Math.round(total / Math.max(steps, 1)));
 const short = (text: string) => (text.length > 40 ? `${text.slice(0, 40)}…` : text);
@@ -26,7 +29,7 @@ export function game(cases: CaseLine[]) {
   const windowTitle = el("p", { class: "window-title" });
   const languages = el("div", { class: "languages", role: "group", "aria-label": "Language of the survey" });
   const heading = el("h2", { tabindex: "-1" });
-  const windows = new Map(cases.map((c) => [c.id, button(String(c.number), c.status === "found" || c.status === "quiet" ? "lit" : "dark", () => void open(c.id), { "aria-label": `Survey ${c.number}` })]));
+  const windows = new Map(cases.map((c) => [c.id, button(String(c.number), c.status === "found" || c.status === "quiet" ? "lit" : "dark", () => void open(c.id), { "aria-label": `Survey ${c.number}, the agent was ${c.status === "found" || c.status === "quiet" ? "right" : "wrong"}` })]));
   const train = el(
     "div",
     { class: "train", role: "group", "aria-label": "Choose a survey" },
@@ -40,13 +43,17 @@ export function game(cases: CaseLine[]) {
   let turn = 0;
 
   const score = el("p", { class: "score" });
-  const showScore = () => score.replaceChildren(el("b", {}, "You: "), pages(looked), el("span", {}, " · "), el("b", {}, "The agent: "), pages(file.pages));
+  const showScore = () => score.replaceChildren(el("b", {}, "Pages you read: "), String(looked), el("span", {}, " · "), el("b", {}, "Pages the agent read: "), String(file.pages));
 
+  /** While the agent or its test plays, the survey takes no click: one from the visitor would change the result. */
   function drawLanguages(enabled: boolean) {
+    frame.inert = !enabled;
+    const at = [...languages.children].indexOf(document.activeElement!);
     languages.replaceChildren(
       ...(["en", "fr"] as const).map((l) => button(l === "en" ? "English" : "Français", "", () => void visit(l), { "aria-pressed": String(l === lang), disabled: !enabled })),
       button("Start again", "", () => void visit(lang), { disabled: !enabled }),
     );
+    if (at >= 0) (languages.children[at] as HTMLElement).focus();
   }
 
   /** The visitor's own visit, with its pages counted. */
@@ -71,10 +78,20 @@ export function game(cases: CaseLine[]) {
 
   async function open(id: string) {
     const mine = ++turn;
-    const next = await loadCase(id);
+    let next: CaseFile;
+    try {
+      next = await loadCase(id);
+    } catch {
+      if (turn !== mine) return;
+      heading.textContent = "This survey could not load";
+      panel.replaceChildren(el("p", {}, "Its file did not arrive. The other surveys may still work."), el("div", { class: "actions" }, button("Try again", "first", () => void open(id))));
+      drawLanguages(false);
+      return;
+    }
     if (turn !== mine) return;
     file = next;
     looked = 0;
+    live.textContent = "";
     for (const [key, node] of windows) node.setAttribute("aria-pressed", String(key === id));
     heading.textContent = `Survey ${file.number}: what is wrong with it?`;
     panel.replaceChildren(...look());
@@ -107,9 +124,10 @@ export function game(cases: CaseLine[]) {
     drawLanguages(false);
     const report = file.report;
     if (!report) {
-      heading.textContent = file.kind === "harmless" ? (file.otherReports.length ? "The agent raised a false alarm" : "The agent reported nothing, and it is right") : "The agent missed this one";
+      heading.textContent = file.kind === "harmless" ? (file.otherReports.length ? "The agent raised a false alarm" : "The agent reported nothing, and it was right") : "The agent missed this one";
       panel.replaceChildren(
-        el("p", {}, `It read ${pages(file.pages)} in both languages. ${file.kind === "harmless" ? `This survey has no bug: ${file.title.charAt(0).toLowerCase()}${file.title.slice(1)}.` : `What was planted: ${file.title}.`}`),
+        el("p", {}, `It read ${count(file.pages, "page")}, in English and in French. ${file.kind !== "harmless" ? `The planted bug: ${lowerFirst(file.title)}.` : file.id === "clean" ? "This survey has no bug: it follows every rule." : `This survey has no bug. It only has a harmless difference: ${lowerFirst(file.title)}.`}`),
+        ...(file.otherReports.length ? [] : [el("p", {}, "It wrote no test, so there is nothing to replay. Its whole visit is listed below.")]),
         ...file.otherReports.map((r) => el("p", { class: "quoted" }, `${r.requirement}: ${r.title}`)),
         el("div", { class: "actions" }, next()),
         fullLog(true),
@@ -130,10 +148,11 @@ export function game(cases: CaseLine[]) {
     };
     heading.textContent = "The agent is playing";
     panel.replaceChildren(
-      el("p", {}, `It read ${pages(file.pages)} of this survey. This is the visit where it met the bug, replayed step by step on the real survey.`),
+      el("p", {}, `It read ${count(file.pages, "page")} of this survey. This is the visit where it found the bug, replayed step by step on the real survey.`),
       el("div", { class: "actions" }, button("Skip to the bug", "second", () => (pace.delay = 0))),
       steps,
     );
+    heading.focus({ preventScroll: true });
     try {
       lang = report.test.lang;
       drawLanguages(false);
@@ -144,34 +163,49 @@ export function game(cases: CaseLine[]) {
       }
       if (turn === mine) showReport(steps);
     } catch (error) {
-      if (!(error instanceof Stopped)) throw error;
+      if (error instanceof Stopped || turn !== mine) return;
+      heading.textContent = "The replay stopped";
+      panel.replaceChildren(el("p", {}, error instanceof Error ? error.message : String(error)), el("div", { class: "actions" }, next()));
+      drawLanguages(true);
     }
   }
 
   function showReport(steps: HTMLElement) {
     const report = file.report!;
+    const { length } = report.test.steps;
     const tests = el("div", { class: "tests" });
     const run = async (repaired: boolean, control: HTMLButtonElement) => {
       const mine = ++turn;
       showWindow();
       control.disabled = true;
+      lang = report.test.lang;
       drawLanguages(false);
       windowTitle.textContent = repaired ? "Its test, on the repaired survey" : "Its test, on this survey";
       const line = el("p", { class: "result" }, "Running…");
       control.before(line);
       try {
         const result = await runTest(frameSurvey(frame, file.id, repaired, { delay: calm.matches ? 0 : pause(report.test.steps.length, 140, 2500), stopped: () => turn !== mine }), report.test);
+        if (result.outcome === "cannot_run") {
+          line.className = "result";
+          line.textContent = `The test could not run. ${result.error}`;
+          control.disabled = false;
+          return drawLanguages(true);
+        }
         const passes = result.outcome === "passes";
         line.className = `result ${passes ? "passes" : "fails"}`;
-        line.replaceChildren(el("b", {}, passes ? "Passes" : "Fails"), ` on the ${repaired ? "repaired survey" : "survey"}. ${"found" in result ? result.found : result.error}`);
+        line.replaceChildren(el("b", {}, passes ? "Passes" : "Fails"), ` on the ${repaired ? "repaired survey" : "survey"}. ${result.found}`);
         live.textContent = line.textContent;
-        if (repaired) control.replaceWith(el("p", { class: "proof" }, "So this bug is what makes it fail. That is how every report is graded."));
-        else {
+        if (repaired) {
+          const proof = el("p", { class: "proof", tabindex: "-1" }, "So this bug is what makes it fail. That is how every report is graded.");
+          control.replaceWith(proof);
+          proof.focus({ preventScroll: true });
+        } else {
           const second = button("Repair the bug and run it again", "first", () => void run(true, second));
           control.replaceWith(second);
           second.focus({ preventScroll: true });
         }
         drawLanguages(true);
+        if (narrow.matches) line.scrollIntoView({ block: "center" });
       } catch (error) {
         line.remove();
         control.disabled = false;
@@ -184,10 +218,10 @@ export function game(cases: CaseLine[]) {
     const code = playwrightCode(`${report.requirement}: ${report.title}`, report.test, report.used, `https://your-survey.example/?lang=${report.test.lang}`);
     panel.replaceChildren(
       el("p", { class: "quoted" }, el("b", {}, `${report.requirement} `), REQUIREMENTS.find((r) => r.id === report.requirement)?.text),
-      el("p", {}, el("b", {}, "The test it wrote. "), `${report.test.steps.length ? `After ${report.test.steps.length} steps, the` : "The"} ${sentence(report.test.expectation).replace(/^The /, "")}`),
+      el("p", {}, el("b", {}, "The test it wrote. "), length ? `After ${count(length, "step")}, ${should(report.test.expectation)}` : sentence(report.test.expectation)),
       tests,
       el("details", {}, el("summary", {}, "The same test in Playwright"), el("pre", { tabindex: "0" }, el("code", {}, code))),
-      el("details", {}, el("summary", {}, `The ${report.test.steps.length} steps`), steps),
+      ...(length ? [el("details", {}, el("summary", {}, length === 1 ? "The step" : `The ${length} steps`), steps)] : []),
       fullLog(false),
       el("div", { class: "actions" }, next()),
     );
@@ -197,11 +231,16 @@ export function game(cases: CaseLine[]) {
   }
 
   const fullLog = (isOpen: boolean) =>
-    el("details", { open: isOpen }, el("summary", {}, `Everything the agent did, ${pages(file.pages)}`), el("ol", { class: "log" }, ...file.log.map((l) => el("li", { class: l.kind }, l.text))));
+    el("details", { open: isOpen }, el("summary", {}, `Everything the agent did (${count(file.pages, "page")} read)`), el("ol", { class: "log" }, ...file.log.map((l) => el("li", { class: l.kind }, l.text))));
 
   function next() {
     const at = cases.findIndex((c) => c.id === file.id);
-    return button("Next survey", "second", () => void open(cases[(at + 1) % cases.length]!.id));
+    const { id } = cases[(at + 1) % cases.length]!;
+    return button("Next survey", "second", async () => {
+      await open(id);
+      heading.focus({ preventScroll: true });
+      showWindow();
+    });
   }
 
   const survey = el("div", { class: "window" }, el("div", { class: "window-bar" }, windowTitle, languages), frame);

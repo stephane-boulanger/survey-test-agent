@@ -1,4 +1,4 @@
-> Second recorded pass, after the first correction. It can be replayed from the commit that added this file. In the first two passes, all four satisfaction questions of the bike space survey were reversed by mistake, not only the one about the bike space. This was repaired before the final pass.
+> Second recorded pass, after the first correction. A pass is one run over all 23 surveys. It can be replayed from the commit that added this file. In the first two passes, all four satisfaction questions of the bike space survey were reversed by mistake, not only the one about the bike space. This was repaired before the final pass.
 
 # claude-haiku-5-5, effort medium: every threshold met
 
@@ -17,7 +17,7 @@
 - Reports the repaired survey could not judge, to be read by a person: none
 - False alarms on surveys with a planted bug: none-with-others: R11: Selecting "None of these" does not clear the selected services; both can stay checked; email-unchecked: R15: Invalid email "bob@@example" is accepted and the survey ends with the thank-you page; progress-drops: R19: French informed-about-delay question is ungrammatical ("Vous avons-nous") and does not match the English question; comment-cut: R5: "What should we fix first?" text field holds only 20 characters instead of up to 200
 - False alarms on surveys without one: none
-- Goals not tried, all runs together, each listed in its report: 4
+- Goals not tried: shower-not-rated: no answer to “How satisfied were you with this service: Shower?”; shower-not-rated: in French: “How satisfied were you with this service: Shower?”; clean: no answer to “How satisfied were you with this service: Bike space?”; clean: no answer to “How satisfied were you with this service: Luggage service?”
 - Per survey, on average: $0.0173, 94 s of model time, 48.3 model calls
 - Total: $0.40
 

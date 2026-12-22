@@ -1,5 +1,5 @@
 // A bug report is a test: a language, the steps from the first page, and an expectation. Code runs it in a fresh
-// browser. The bug is real when the expectation is not met there too.
+// browser session. The bug is real when the expectation is not met there too.
 
 import { escaped, plain, wholeWords, type OpenSurvey, type Step, type Used, type View } from "../browser/view.ts";
 import { check, type Expectation } from "./expectation.ts";
@@ -41,7 +41,8 @@ const q = (text: string) => JSON.stringify(text);
 /** A pattern that accepts what this project's own check accepts: any spaces, any style of apostrophe or quotation mark. */
 const loose = (pattern: string) => pattern.replaceAll(" ", "\\s+").replaceAll("'", "['‘’]").replaceAll('"', '["“”«»]').replaceAll("/", "\\/").replaceAll("\\\\/", "\\/");
 const contains = (text: string) => `/${loose(wholeWords(plain(text)))}/iu`;
-const exactly = (texts: string[]) => `[${texts.map((t) => `/^\\s*${loose(escaped(plain(t)))}\\s*$/iu`).join(", ")}]`;
+const exact = (text: string) => `/^\\s*${loose(escaped(plain(text)))}\\s*$/iu`;
+const exactly = (texts: string[]) => `[${texts.map(exact).join(", ")}]`;
 
 function expectationCode(expectation: Expectation): string[] {
   switch (expectation.page_should) {
@@ -54,7 +55,9 @@ function expectationCode(expectation: Expectation): string[] {
     case "have_selected":
       return [
         `const selected = page.locator("label:has(input:checked), select option:checked:not([value=''])");`,
-        expectation.answers.length ? `await expect(selected).toHaveText(${exactly(expectation.answers)});` : `await expect(selected).toHaveCount(0);`,
+        `await expect(selected).toHaveCount(${expectation.answers.length});`,
+        // In any order, as in this project's own check.
+        ...expectation.answers.map((answer) => `await expect(selected.filter({ hasText: ${exact(answer)} })).toHaveCount(1);`),
       ];
     case "hold_text":
       return [`expect((await page.getByRole("textbox").inputValue()).length).toBe(${expectation.length});`];
@@ -69,6 +72,8 @@ export function playwrightCode(title: string, test: BugTest, used: Used[], addre
     if (step.do === "write") return `await page.getByRole("textbox").fill(${q(step.text)});`;
     const { role, name } = used[i]!;
     if (role === "menu") return `await page.getByRole("combobox").selectOption({ label: ${q(name)} });`;
+    // By its label: a bug can turn a checkbox into a radio button, and the test must still run once it is repaired.
+    if (role !== "button") return `await page.getByLabel(${q(name)}, { exact: true }).click();`;
     return `await page.getByRole("${role}", { name: ${q(name)}, exact: true }).click();`;
   });
   const lines = [`await page.goto(${q(address)});`, ...steps, ...expectationCode(test.expectation)];

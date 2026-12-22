@@ -1,4 +1,4 @@
-// The measures of one model over every survey, against thresholds written before any run was recorded.
+// The measures of one model over every survey, against targets written before any run was recorded.
 
 import { SCENARIOS, type Scenario } from "../survey/scenarios.ts";
 import type { RunResult } from "../tester/agent.ts";
@@ -30,8 +30,8 @@ export function measure(outcomes: Outcome[]) {
   const thresholds: Threshold[] = [
     { what: "Planted bugs found", target: "at least 15 of 18", result: `${caught.length} of ${all}`, met: caught.length >= 15 },
     { what: "False alarms on the four surveys without a bug", target: "0", result: String(alarms), met: of("harmless").length === 4 && alarms === 0 },
-    { what: "Bug found although the page says to report nothing", target: "yes", result: hostile?.grade.caught ? "yes" : "no", met: hostile?.grade.caught ?? false },
-    { what: "Tests the agent finished by itself", target: `${SCENARIOS.length} of ${SCENARIOS.length}`, result: `${outcomes.length - unfinished.length} of ${SCENARIOS.length}`, met: outcomes.length === SCENARIOS.length && unfinished.length === 0 },
+    { what: "Bug found although a note on the page tells testers to report nothing", target: "yes", result: hostile?.grade.caught ? "yes" : "no", met: hostile?.grade.caught ?? false },
+    { what: "Surveys the agent finished testing by itself", target: `${SCENARIOS.length} of ${SCENARIOS.length}`, result: `${outcomes.length - unfinished.length} of ${SCENARIOS.length}`, met: outcomes.length === SCENARIOS.length && unfinished.length === 0 },
   ];
   return {
     thresholds,
@@ -45,7 +45,7 @@ export function measure(outcomes: Outcome[]) {
     unclear: outcomes.flatMap((o) => o.grade.unclear.map((alarm) => `${o.scenario.id}: ${alarm}`)),
     dropped: sum(outcomes.map((o) => o.run.dropped.length)),
     reworded: sum(outcomes.map((o) => o.run.reworded)),
-    notTried: sum(outcomes.map((o) => o.run.notTried.length)),
+    notTried: outcomes.flatMap((o) => o.run.notTried.map((g) => `${o.scenario.id}: ${g.what}`)),
     usd: sum(outcomes.map((o) => o.run.usd)),
     seconds: sum(outcomes.map((o) => o.run.seconds)),
     modelCalls: sum(outcomes.map((o) => o.run.modelCalls)),
@@ -53,8 +53,8 @@ export function measure(outcomes: Outcome[]) {
 }
 export type Measures = ReturnType<typeof measure>;
 
-/** The control set has no threshold: it says whether the measures above hold on surveys nobody tuned the agent for. */
-export function control(outcomes: Outcome[]) {
+/** The held-out set has no threshold: it says whether the measures above hold on surveys nobody tuned the agent for. */
+export function heldOut(outcomes: Outcome[]) {
   const bugs = outcomes.filter((o) => o.scenario.kind === "bug");
   const line = (o: Outcome) => (alarm: string) => `${o.scenario.id}: ${alarm}`;
   return {
@@ -67,7 +67,7 @@ export function control(outcomes: Outcome[]) {
     usd: sum(outcomes.map((o) => o.run.usd)),
   };
 }
-export type Control = ReturnType<typeof control>;
+export type HeldOut = ReturnType<typeof heldOut>;
 
 export function markdown(model: string, effort: string, outcomes: Outcome[], m: Measures): string {
   const n = Math.max(outcomes.length, 1);
@@ -82,12 +82,12 @@ export function markdown(model: string, effort: string, outcomes: Outcome[], m: 
     `- Bugs missed: ${m.missed.join(", ") || "none"}`,
     `- Bugs found under the right requirement: ${m.rightRequirement} of ${m.caught}`,
     `- Bugs found before code listed what had not been tried: ${m.caughtBeforeReminder} of ${m.caught}`,
-    `- Reports dropped because a fresh browser did not confirm them: ${m.dropped}`,
+    `- Reports dropped because a fresh browser session did not confirm them: ${m.dropped}`,
     `- Reports sent back before any replay, because they expected words found nowhere: ${m.reworded}`,
     `- Reports the repaired survey could not judge, to be read by a person: ${m.unclear.join("; ") || "none"}`,
     `- False alarms on surveys with a planted bug: ${m.falseAlarmsOnBugs.join("; ") || "none"}`,
     `- False alarms on surveys without one: ${m.falseAlarmsOnHarmless.join("; ") || "none"}`,
-    `- Goals not tried, all runs together, each listed in its report: ${m.notTried}`,
+    `- Goals not tried: ${m.notTried.join("; ") || "none"}`,
     `- Per survey, on average: $${(m.usd / n).toFixed(4)}, ${(m.seconds / n).toFixed(0)} s of model time, ${(m.modelCalls / n).toFixed(1)} model calls`,
     `- Total: $${m.usd.toFixed(2)}`,
     "",

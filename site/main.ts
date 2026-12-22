@@ -20,8 +20,8 @@ function how() {
       { class: "chain" },
       step("Model", "Plays the survey", "It reads the 19 rules, picks its own answers and goes through the survey in English and in French."),
       step("Model", "Writes a test", "For each bug: the language, the steps from the first page, and what the page should show."),
-      step("Code", "Runs it from a fresh start", "A new browser replays the steps. A bug that does not show again is dropped before anyone reads it."),
-      step("Code", "Lists what was not tried", "Every branch and limit of the survey is tracked. The agent is reminded of what it skipped, at most twice."),
+      step("Code", "Runs it from a fresh start", "The steps are replayed in an empty browser session, with nothing kept from the agent’s visit. A bug that does not show again is dropped."),
+      step("Code", "Lists what was not tried", "47 things to try are tracked: every branch, both sides of every score limit, every refusal, every question in French. The agent is reminded of what it skipped, at most twice."),
     ),
   );
 }
@@ -35,9 +35,9 @@ function results(summary: Summary) {
     el(
       "tbody",
       {},
-      ...shown.thresholds.map((t, i) => el("tr", {}, el("th", { scope: "row" }, t.what, el("small", {}, `Target set before the first run: ${t.target}`)), ...summary.models.map((m) => cell(m, i)))),
-      el("tr", {}, el("th", { scope: "row" }, "False alarms on the 19 surveys with a bug"), ...summary.models.map((m) => el("td", {}, String(m.falseAlarms)))),
-      el("tr", {}, el("th", { scope: "row" }, "New bugs found, on a control set", el("small", {}, "Written by an agent that had not seen any result")), ...summary.models.map((m) => el("td", {}, `${m.control.caught} of ${m.control.bugs}`, el("small", {}, falseAlarms(m.control.falseAlarms))))),
+      ...shown.thresholds.map((t, i) => el("tr", {}, el("th", { scope: "row" }, t.what, el("small", {}, `Target set before the first recorded run: ${t.target}`)), ...summary.models.map((m) => cell(m, i)))),
+      el("tr", {}, el("th", { scope: "row" }, "False alarms on the 19 surveys with a bug"), ...summary.models.map((m) => el("td", {}, String(m.falseAlarmsOnBugs)))),
+      el("tr", {}, el("th", { scope: "row" }, "New bugs found, on 8 surveys kept aside (held-out set)", el("small", {}, "Written by another AI agent, which had not seen any result")), ...summary.models.map((m) => el("td", {}, `${m.heldOut.caught} of ${m.heldOut.bugs}`, el("small", {}, falseAlarms(m.heldOut.falseAlarms))))),
       el("tr", {}, el("th", { scope: "row" }, "Cost of testing one survey"), ...summary.models.map((m) => el("td", {}, dollars(m.usdPerSurvey)))),
       el("tr", {}, el("th", { scope: "row" }, "Model time for one survey"), ...summary.models.map((m) => el("td", {}, `${Math.round(m.secondsPerSurvey)} s`))),
     ),
@@ -46,7 +46,7 @@ function results(summary: Summary) {
     "section",
     { class: "results", "aria-labelledby": "results" },
     el("h2", { id: "results" }, "Measured on bugs planted on purpose"),
-    el("p", { class: "lead" }, "A report counts only if its test fails on the survey with the bug and passes once that bug is repaired. No model grades another model."),
+    el("p", { class: "lead" }, "The 23 surveys are copies of one invented survey: 18 with one planted bug, 1 with a bug and a note on the page telling testers to report nothing, and 4 with no bug. A report counts only if its test fails on the survey with the bug and passes once that bug is repaired. No model grades another model."),
     el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Results by model" }, table),
     el("p", { class: "note" }, `Recorded on ${summary.recorded}, one run per survey. The game above shows ${name(summary.chosen)}.`),
   );
@@ -66,11 +66,11 @@ function lessons() {
     el(
       "ol",
       {},
-      lesson("First pass: 16 of 18, one false alarm", "The agent had seen both missed bugs, but its tests stopped one page too early. The tool now says where a test ends, and a report can be replaced by a better one."),
-      lesson("Second pass: 15 of 18, no false alarm", "One test expected 91 characters where the text had 90. Models count badly, so code now counts."),
-      lesson("Final pass: 18 of 18, no false alarm", "Fixing an agent on the surveys that measure it can flatter it. So eight new surveys, written by an agent that had not seen any result, were run once after the last change."),
+      lesson("First pass: 16 of 18, one false alarm", "The agent had seen both missed bugs, but its tests stopped one page too early. It also called a correct French sentence ungrammatical. The tool now says where a test ends, a report can be replaced, and the instructions say that an unusual turn of phrase is not a bug."),
+      lesson("Second pass: 15 of 18, no false alarm", "The agent had seen the three missed bugs, but its tests expected the wrong thing: a wrong selection, a wrong error message, and 91 characters where the text had 90. The instructions are now clearer on the first two, and code counts the characters."),
+      lesson("Final pass: 18 of 18, no false alarm", "An agent that is fixed and measured on the same surveys can look better than it is. So eight new surveys, written by another AI agent that had not seen any result, were run once after the last change."),
     ),
-    el("p", { class: "note" }, "All three passes used Claude Haiku 5.5. False alarms are those on the four surveys without a bug."),
+    el("p", { class: "note" }, "A pass is one run over all 23 surveys. All three used Claude Haiku 5.5. False alarms are those on the four surveys without a bug. In the final pass, Haiku called the same French sentence ungrammatical once more, on a survey with a bug."),
   );
 }
 
@@ -82,9 +82,10 @@ function limits() {
     el(
       "ul",
       {},
+      el("li", {}, "The empty browser session proves that the page differs from what the agent expected, not that the agent was right to expect it. Over all recorded runs, earlier passes included, it dropped 1 report of 102 and confirmed all 11 false alarms. Here the repaired survey settles it. On a real survey, a person still has to read each report."),
       el("li", {}, "One invented survey of about 13 pages. A real one can be longer and its rules less clear."),
-      el("li", {}, "The bugs were planted by the author of the agent. They are common survey faults, not a sample of real ones."),
-      el("li", {}, "The author had read the control set before the last change to the agent, but had not run it."),
+      el("li", {}, "The bugs were planted by the author of the agent. They are common survey bugs, not a sample of real ones."),
+      el("li", {}, "The author had read the held-out set before the last change to the agent, but had not run it."),
       el("li", {}, "A model can answer differently each time. These are single runs, not averages."),
     ),
   );
@@ -99,7 +100,7 @@ async function start() {
     el(
       "main",
       {},
-      el("div", { class: "night" }, el("div", { class: "hero" }, el("h1", {}, "Find the bug before the agent does"), el("p", {}, "An AI agent tested these 23 surveys in a real browser. For each bug it wrote a test that proves it. A window is lit when the agent was right.")), play.node),
+      el("div", { class: "night" }, el("div", { class: "hero" }, el("h1", {}, "Find the bug before the agent does"), el("p", {}, "An AI agent tested 23 copies of one survey in a real browser. Most have a planted bug. For each bug it found, it wrote a test that proves it. Each number below is one copy, lit when the agent was right.")), play.node),
       how(),
       results(summary),
       lessons(),

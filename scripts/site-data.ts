@@ -5,7 +5,8 @@
 
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { CaseFile, CaseLine, ModelResult, Summary } from "../site/data.ts";
-import type { Control, Measures, Outcome } from "../src/evals/report.ts";
+import { texts } from "../src/browser/view.ts";
+import type { HeldOut, Measures, Outcome } from "../src/evals/report.ts";
 import { SCENARIOS } from "../src/survey/scenarios.ts";
 import type { Event } from "../src/tester/agent.ts";
 import type { Recording } from "../src/tester/model.ts";
@@ -27,7 +28,7 @@ interface EvalFile {
 const models = process.argv.slice(2);
 if (!models.length) throw new Error("Name at least one model.");
 const evals = models.map((m) => JSON.parse(readFileSync(`out/eval-${m}.json`, "utf8")) as EvalFile);
-const controls = new Map(models.map((m) => [m, (JSON.parse(readFileSync(`out/control-${m}.json`, "utf8")) as { measures: Control }).measures]));
+const heldOut = new Map(models.map((m) => [m, (JSON.parse(readFileSync(`out/held-out-${m}.json`, "utf8")) as { measures: HeldOut }).measures]));
 const shown = evals[0]!;
 const outcomes = ORDER.map((id) => {
   const outcome = shown.outcomes.find((o) => o.scenario.id === id);
@@ -58,6 +59,16 @@ const status = ({ scenario, run, grade }: Outcome): CaseLine["status"] => {
   return grade.caught ? "found" : run.ended === "finished" ? "missed" : "stopped";
 };
 
+/** Counted like the pages of the visitor: one more for each new visit, and each time the question changes. The question is
+ * the text after the progress. */
+function pagesRead({ run }: Outcome): number {
+  const asked = (page: Outcome["run"]["pages"][number]) => {
+    const all = texts(page.view);
+    return all[all.findIndex((text) => /\d\s*%/.test(text)) + 1];
+  };
+  return run.pages.filter((page, i) => page.steps.length === 0 || asked(page) !== asked(run.pages[i - 1]!)).length;
+}
+
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 const write = (name: string, value: unknown) => writeFileSync(`${OUT}/${name}.json`, `${JSON.stringify(value, null, 1)}\n`);
@@ -72,17 +83,17 @@ const cases = outcomes.map((outcome, i): CaseLine => {
     id, number: i + 1, kind, title, breaks,
     report: best && { requirement: best.requirement, title: best.title.replace(/\.$/, ""), found: best.found, page: best.page, test: best.test, used: best.used },
     otherReports: run.bugs.flatMap((b, at) => (b === best ? [] : [{ requirement: b.requirement, title: b.title, falseAlarm: grade.verdicts[at] === "false alarm" }])),
-    pages: run.pages.length,
+    pages: pagesRead(outcome),
     log: run.events.flatMap((e) => line(e) ?? []),
   };
   write(id, file);
-  return { id, number: i + 1, kind, title, status: status(outcome), pages: run.pages.length, usd: run.usd, seconds: run.seconds };
+  return { id, number: i + 1, kind, title, status: status(outcome), pages: file.pages, usd: run.usd, seconds: run.seconds };
 });
 
 const result = ({ model, effort, measures: m, outcomes: all }: EvalFile): ModelResult => ({
   model, effort, passes: m.passes, thresholds: m.thresholds, usd: m.usd, usdPerSurvey: m.usd / all.length, secondsPerSurvey: m.seconds / all.length,
-  caught: m.caught, caughtBeforeReminder: m.caughtBeforeReminder, dropped: m.dropped, reworded: m.reworded, falseAlarms: m.falseAlarmsOnBugs.length + m.falseAlarmsOnHarmless.length,
-  control: (({ surveys, bugs, caught, falseAlarms }) => ({ surveys, bugs, caught, falseAlarms: falseAlarms.length }))(controls.get(model)!),
+  caught: m.caught, caughtBeforeReminder: m.caughtBeforeReminder, dropped: m.dropped, reworded: m.reworded, falseAlarmsOnBugs: m.falseAlarmsOnBugs.length,
+  heldOut: (({ surveys, bugs, caught, falseAlarms }) => ({ surveys, bugs, caught, falseAlarms: falseAlarms.length }))(heldOut.get(model)!),
 });
 const { recorded_at } = JSON.parse(readFileSync(`recordings/${shown.model}/${ORDER[0]}.json`, "utf8")) as Recording;
 write("summary", { chosen: shown.model, recorded: recorded_at.slice(0, 10), cases, models: evals.map(result) } satisfies Summary);

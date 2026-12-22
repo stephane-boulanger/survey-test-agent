@@ -1,5 +1,6 @@
 // What the agent has really tried, worked out from its moves and never from what it says. The goals come from the
-// specification: each branch, each side of a limit, each kind of refusal. What was not tried is said, not hidden.
+// specification: each branch, both sides of each score limit, each kind of refusal, each question in French. What was not tried
+// is said, not hidden. The 200-character limit of a comment is not in the list.
 
 import { plain, texts, type Step, type View } from "../browser/view.ts";
 import { isEmail } from "../survey/engine.ts";

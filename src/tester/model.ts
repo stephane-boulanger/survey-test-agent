@@ -53,7 +53,8 @@ export function costOf(model: string, usage: Usage): number {
   return (factor * (usage.input * price.input + usage.output * price.output + usage.cache_read * price.cache_read + usage.cache_write * price.input * 1.25)) / 1e6;
 }
 
-/** A spending limit shared by every run of a session. A call that could go over it is never sent. */
+/** A spending limit shared by every run of a session. A call that could go over it is not sent. A call cut by the
+ * network is counted at its highest price, but the SDK may have sent it up to three times. */
 export class Budget {
   spent = 0;
   private held = 0;
@@ -61,16 +62,21 @@ export class Budget {
   constructor(limit: number) {
     this.limit = limit;
   }
-  /** Keeps the highest price the call can reach, and returns how to replace it with the real one. */
-  hold(model: string, params: Params): (real: number) => void {
+  /** Keeps the highest price the call can reach, and returns it with the way to replace it with the real one. */
+  hold(model: string, params: Params): { worst: number; settle: (real: number) => void } {
     // Two characters per token is more tokens than any real text here: the estimate stays above the bill.
     const input = Math.ceil(JSON.stringify([params.system, params.tools, params.messages]).length / 2);
-    const worst = costOf(model, { input: 0, cache_read: 0, cache_write: input, output: params.max_tokens });
+    const usage = { input: 0, cache_read: 0, cache_write: input, output: params.max_tokens };
+    // A refused call can be answered by a fallback, and both attempts are billed.
+    const worst = costOf(model, usage) + ("fallbacks" in params ? costOf("any fallback", usage) : 0);
     if (this.spent + this.held + worst > this.limit) throw new Error(`Budget reached: $${this.spent.toFixed(2)} spent of $${this.limit.toFixed(2)}, and the next call could cost $${worst.toFixed(2)}.`);
     this.held += worst;
-    return (real) => {
-      this.held -= worst;
-      this.spent += real;
+    return {
+      worst,
+      settle: (real) => {
+        this.held -= worst;
+        this.spent += real;
+      },
     };
   }
 }
@@ -100,7 +106,7 @@ export const live = (name: string, effort: Effort, budget: Budget, client = new 
   name,
   effort,
   async call(params) {
-    const settle = budget.hold(name, params);
+    const { worst, settle } = budget.hold(name, params);
     const started = performance.now();
     try {
       const message = await client.beta.messages.create(params);
@@ -108,7 +114,8 @@ export const live = (name: string, effort: Effort, budget: Budget, client = new 
       settle(usd);
       return { stop_reason: message.stop_reason, content: message.content, usage, usd, served_by: message.model, latency_ms: Math.round(performance.now() - started) };
     } catch (error) {
-      settle(0);
+      // An answer with an error status is not billed. Without an answer, nobody knows: the highest price is counted.
+      settle(error instanceof Anthropic.APIError && error.status ? 0 : worst);
       throw error;
     }
   },

@@ -61,8 +61,8 @@ await card.goto(address);
 await card.locator(".rules").waitFor();
 await card.addStyleTag({ content: ".top { display: none } .night { padding-top: 48px } h1 { font-size: 68px !important } .hero { grid-template-columns: 1fr !important } .hero p { font-size: 24px !important } .side h2 { font-size: 28px }" });
 await card.waitForTimeout(300);
-await card.screenshot({ path: "docs/social.png" });
+await card.screenshot({ path: "public/social.png" });
 
 await browser.close();
 await server.close();
-console.log(`docs/demo.gif from ${n} pictures, docs/social.png`);
+console.log(`docs/demo.gif from ${n} pictures, public/social.png`);

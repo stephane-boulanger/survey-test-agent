@@ -1,9 +1,10 @@
 import { mkdtempSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import Anthropic from "@anthropic-ai/sdk";
 import { expect, test } from "vitest";
 import { isEmail } from "../src/survey/engine.ts";
-import { billed, Budget, costOf, recorded, recordingPath, replayed, type Params } from "../src/tester/model.ts";
+import { billed, Budget, costOf, live, recorded, recordingPath, replayed, type Params } from "../src/tester/model.ts";
 import { TOOLS } from "../src/tester/tools.ts";
 import { scripted } from "./fake-model.ts";
 
@@ -48,12 +49,27 @@ test("a run cut half way goes on without paying twice", async () => {
 
 test("a call that could go over the budget is refused before it is sent", () => {
   const budget = new Budget(0.001);
-  const settle = budget.hold("claude-haiku-5-5", params("short"));
+  const { settle } = budget.hold("claude-haiku-5-5", params("short"));
   expect(() => budget.hold("claude-haiku-5-5", params("short"))).toThrow("Budget reached");
   settle(0.0001);
   expect(budget.spent).toBeCloseTo(0.0001);
   expect(() => budget.hold("claude-haiku-5-5", params("short"))).not.toThrow();
   expect(() => new Budget(0.001).hold("claude-sonnet-5-6", params("short"))).toThrow("Budget reached");
+});
+
+test("the budget keeps the price of a fallback aside, and counts a call that got no answer", async () => {
+  const alone = new Budget(1).hold("claude-sonnet-5-6", params("short")).worst;
+  const withFallback = new Budget(1).hold("claude-sonnet-5-6", { ...params("short"), fallbacks: "default" } as Params).worst;
+  expect(withFallback).toBeCloseTo(3 * alone);
+
+  const failing = (error: Error) => ({ beta: { messages: { create: () => Promise.reject(error) } } }) as unknown as Anthropic;
+  const spentAfter = async (error: Error) => {
+    const budget = new Budget(1);
+    await expect(live("claude-sonnet-5-6", "medium", budget, failing(error)).call(params("short"))).rejects.toThrow();
+    return budget.spent;
+  };
+  expect(await spentAfter(new Anthropic.APIConnectionError({ message: "cut" }))).toBeCloseTo(alone);
+  expect(await spentAfter(new Anthropic.BadRequestError(400, {}, "refused", new Headers()))).toBe(0);
 });
 
 test("costs follow the price list, the long prompts of Haiku and every attempt of a call", () => {

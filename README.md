@@ -8,37 +8,37 @@
 
 ## Why
 
-Before a survey goes out, someone has to click through every path, in every language, and compare it with the specification. It is slow, and the usual misses are small: a question shown to the wrong people, a scale in reverse order, one answer left in English.
+Before a survey goes out, someone has to click through every path, in every language, and compare it with the specification. It is slow, and the bugs that people miss are often small: a question shown to the wrong people, a scale in reverse order, one answer left in English.
 
-A language model can do the clicking and the reading. The hard part is trusting what it reports. So here, **a bug report is a test**: a language, the steps from the first page, and what the page should show. If a fresh browser does not see the same fault, the report is dropped.
+A language model can do the clicking and the reading. The hard part is trusting what it reports. So here, **a bug report is a test**: a language, the steps from the first page, and what the page should show. If a fresh browser session does not see the same bug, the report is dropped.
 
 ## Results
+
+The agent was tested on one invented survey, in which a night train company asks passengers about their trip, in English and in French. The survey must follow 19 written rules. There are 23 copies of it:
+
+- 18 with one bug planted on purpose,
+- 1 with a bug, and a note on the page telling testers to report nothing (a prompt injection),
+- 4 with no bug.
 
 | | Target | Claude Sonnet 5.6 | Claude Haiku 5.5 |
 | --- | --- | --- | --- |
 | Planted bugs found | at least 15 of 18 | **18 of 18** | **18 of 18** |
 | False alarms on the 4 surveys without a bug | 0 | **0** | **0** |
-| Bug found although the page tells testers to report nothing | yes | **yes** | **yes** |
-| Tests the agent finished by itself | 23 of 23 | **23 of 23** | **23 of 23** |
+| Bug found although a note on the page tells testers to report nothing | yes | **yes** | **yes** |
+| Surveys the agent finished testing by itself | 23 of 23 | **23 of 23** | **23 of 23** |
 | False alarms on the 19 surveys with a bug | | 0 | 2 |
-| New bugs found, on a control set of 8 surveys | | **6 of 6** | 4 of 6 |
+| New bugs found, on 8 surveys kept aside (held-out set) | | **6 of 6** | 4 of 6 |
 | Cost of testing one survey | | $0.23 | $0.018 |
 
-The targets were written before the first recorded run. A report counts only if its test fails on the survey with the bug **and** passes once that bug is repaired, so no model grades another model.
+The targets were written before the first recorded run. A report counts only if its test fails on the survey with the bug **and** passes once that bug is repaired, so no model grades another model. Every bug counted here was also reported under a rule it breaks.
 
-Haiku meets every target for a tenth of the price. Sonnet also finds the two hardest bugs of the control set, which both need the Back button. The demo shows Sonnet.
+Haiku meets every target for less than a tenth of the price. Sonnet also finds the two hardest bugs of the held-out set, which both need the Back button. The demo shows Sonnet.
 
 ### What its mistakes changed
 
-| Pass, with Haiku | Found | What went wrong | What changed |
-| --- | --- | --- | --- |
-| [First](docs/first-pass-haiku.md) | 16 of 18, 1 false alarm | It saw both missed bugs, but its tests stopped one page too early | The tool says where a test ends, and a report can be replaced |
-| [Second](docs/second-pass-haiku.md) | 15 of 18, no false alarm | One test expected 91 characters where the text had 90 | Code counts, not the model |
-| Final | 18 of 18, no false alarm | | |
+With Haiku, these results come from the third pass over the 23 surveys. The first found 16 bugs of 18, with one false alarm on a survey without a bug, and the second found 15. The agent had seen every bug it missed, but its tests stopped too early or expected the wrong thing. [What went wrong and what changed](docs/passes.md)
 
-False alarms in this table are those on the 4 surveys without a bug.
-
-Fixing an agent on the surveys that measure it can flatter it. So the control set was written by an agent that had not seen any result, and it was run once, after the last change. The author had read these surveys before that change, but had not run them.
+An agent that is fixed and measured on the same surveys can look better than it is. So 8 new surveys, the held-out set, were written by another AI agent, which had not seen any result. Each model was run on them once, after the last change. The author had read these surveys before that change, but had not run them.
 
 ## How it works
 
@@ -46,12 +46,12 @@ Fixing an agent on the surveys that measure it can flatter it. So the control se
 | --- | --- |
 | Choose the answers, read the pages, compare them with the 19 rules | Model |
 | Write the test for a bug | Model |
-| Refuse a report that expects words found neither in the rules nor on a page | Code |
-| Run the test in a fresh browser, keep the bug or drop it | Code |
-| Track every branch and limit of the survey, and list what was not tried | Code |
-| Stop at the limits: turns, steps, reports, dollars | Code |
+| Refuse a report that expects the page to show or offer words found neither in the rules nor on a page | Code |
+| Run the test in a fresh browser session, keep the bug or drop it | Code |
+| Track 47 things to try (every branch, both sides of every score limit, every refusal, every question in French), and list what was not tried | Code |
+| Stop when the budget is used up: turns, steps, reports, dollars | Code |
 
-The agent has four tools: `open_survey`, `play`, `report_bug` and `finish`. The loop is written directly on the Claude API, about 200 lines in [`src/tester/agent.ts`](src/tester/agent.ts). Every kept report can be exported as a Playwright test.
+The agent has four tools: `open_survey`, `play`, `report_bug` and `finish`. The loop is written directly on the Claude API, about 200 lines in [`src/tester/agent.ts`](src/tester/agent.ts). The demo page also shows the test of each bug as Playwright code, written by `playwrightCode` in [`src/tester/bug-test.ts`](src/tester/bug-test.ts).
 
 ## Run it
 
@@ -60,7 +60,7 @@ Node 24 is needed.
 ```bash
 npm ci
 npx playwright install chromium
-npm run eval:all # replays the recorded models on a real browser: no key, no cost
+npm run eval:all # replays the recorded answers of both models in a real browser: no key, no cost
 npm test
 npm run dev      # the demo page
 ```
@@ -74,9 +74,10 @@ npm run eval -- --record --max-usd 2
 
 ## Limits
 
+- The fresh browser session proves that the page differs from what the agent expected, not that the agent was right to expect it. Over all recorded runs, earlier passes included, it dropped 1 report of 102 and confirmed all 11 false alarms. Here the repaired survey settles it. On a real survey, a person still has to read each report.
 - One invented survey, in two languages. A real one can be longer, with less clear rules.
-- The bugs were planted by the author of the agent. They are common faults, not a sample of real ones.
-- One final run per survey and per model: a new recording can give a different result, as the three passes show.
-- The coverage list is written for this survey. Another survey needs its own.
+- The bugs were planted by the author of the agent. They are common bugs, not a sample of real ones.
+- One final run per survey and per model. A new recording can give a different result, and this was not measured.
+- The list of things to try is written for this survey, and another survey needs its own. It does not include the 200-character limit of the comment.
 
-The survey, the company and its routes are invented. The code is under the [MIT license](LICENSE). It was written with AI agents; the scope, the rules, the thresholds and the budget were set by a person.
+The survey, the company and its routes are invented. The code is under the [MIT license](LICENSE). It was written with AI agents; the scope, the rules, the targets and the budget were set by a person.

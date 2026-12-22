@@ -73,17 +73,94 @@ describe("the demo page", () => {
   test("leaving a visit half way stops it", async () => {
     await visit(async (page) => {
       await page.getByRole("button", { name: "Watch the agent play" }).click();
-      await page.getByRole("button", { name: "Survey 4", exact: true }).click();
+      await page.getByRole("button", { name: /^Survey 4,/ }).click();
       await page.getByRole("heading", { name: "Survey 4: what is wrong with it?" }).waitFor();
       await page.waitForTimeout(1200);
       expect(await page.locator(".window-title").innerText()).toBe("Your visit");
-      expect(await page.locator(".score").innerText()).toContain("You: 1 page ·");
+      expect(await page.locator(".score").innerText()).toContain("Pages you read: 1 ·");
     });
   });
 
-  test("fits a phone", async () => {
+  test("nothing the visitor does during a replay changes its result", async () => {
     await visit(async (page) => {
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-    }, "", { viewport: { width: 375, height: 760 } });
+      await page.getByRole("button", { name: "Watch the agent play" }).click();
+      expect(await page.locator("iframe").evaluate((frame: HTMLIFrameElement) => frame.inert)).toBe(true);
+      const { x, y } = (await page.frameLocator("iframe").getByRole("button", { name: "Next" }).boundingBox())!;
+      for (let i = 0; i < 3; i++) await page.mouse.click(x + 10, y + 10);
+      await page.getByRole("button", { name: "Skip to the bug" }).click();
+      await page.getByRole("button", { name: "Run its test" }).click();
+      await page.locator(".result.fails").waitFor();
+      expect(await page.locator("iframe").evaluate((frame: HTMLIFrameElement) => frame.inert)).toBe(false);
+    }, "?survey=9");
+  });
+
+  test("a replay leaves the focus, the scroll and the history of the page alone", async () => {
+    await visit(async (page) => {
+      const entries = await page.evaluate(() => history.length);
+      await page.getByRole("button", { name: "Watch the agent play" }).click();
+      const skip = page.getByRole("button", { name: "Skip to the bug" });
+      await skip.focus();
+      await page.evaluate(() => scrollTo(0, 1300));
+      const top = await page.evaluate(() => scrollY);
+      await page.waitForFunction(() => document.querySelectorAll(".steps li").length > 8);
+      expect(await page.evaluate(() => [document.activeElement?.textContent, scrollY])).toEqual(["Skip to the bug", top]);
+      await page.getByRole("button", { name: /^Survey 9,/ }).click();
+      await page.getByRole("heading", { name: "Survey 9: what is wrong with it?" }).waitFor();
+      expect(await page.evaluate(() => history.length)).toBe(entries);
+    }, "?survey=6");
+  });
+
+  test("the test plays in its own language, whatever the visitor chose since", async () => {
+    await visit(async (page) => {
+      await page.getByRole("button", { name: "Watch the agent play" }).click();
+      await page.getByRole("button", { name: "Skip to the bug" }).click();
+      await page.getByRole("button", { name: "English" }).click();
+      await page.getByRole("button", { name: "Run its test" }).click();
+      await page.locator(".result.fails").waitFor();
+      expect(await page.getByRole("button", { name: "Français" }).getAttribute("aria-pressed")).toBe("true");
+    }, "?survey=17");
+  });
+
+  test("says so when a survey does not load, and tries again", async () => {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    await page.route("**/data/hostile-note.json", (route) => route.fulfill({ status: 404 }), { times: 1 });
+    await page.goto(address);
+    await page.getByRole("button", { name: "Watch the agent play" }).click();
+    await page.getByRole("button", { name: /^Survey 9,/ }).click();
+    await page.getByRole("heading", { name: "This survey could not load" }).waitFor();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await page.getByRole("heading", { name: "Survey 9: what is wrong with it?" }).waitFor();
+    await page.close();
+  });
+
+  test("every sentence about a test reads well", async () => {
+    await visit(async (page) => {
+      for (const { number, id } of cases.filter((c) => ["back-forgets", "none-with-others", "route-missing"].includes(c.id))) {
+        await page.getByRole("button", { name: new RegExp(`^Survey ${number},`) }).click();
+        await page.getByRole("heading", { name: `Survey ${number}: what is wrong with it?` }).waitFor();
+        await page.getByRole("button", { name: "Watch the agent play" }).click();
+        if (caseFile(id).report!.test.steps.length) await page.getByRole("button", { name: "Skip to the bug" }).click();
+        await page.getByRole("button", { name: "Run its test" }).waitFor();
+        expect(await page.locator(".panel").innerText()).toMatch(/The test it wrote\. (After \d+ steps, the page|The page) should /);
+        expect(await page.getByText("The 0 steps").count()).toBe(0);
+      }
+    });
+  });
+
+  test.for([375, 641, 768, 1024, 1440])("fits a screen of %i pixels, with everything open", async (width) => {
+    await visit(async (page) => {
+      const tooWide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(await tooWide()).toBe(0);
+      const cut = await page.locator(".train button").evaluateAll((all) => all.filter((b) => b.scrollWidth > b.clientWidth).length);
+      expect(cut).toBe(0);
+      await page.getByRole("button", { name: "Watch the agent play" }).click();
+      await page.getByRole("button", { name: "Skip to the bug" }).click();
+      await page.getByText("The same test in Playwright").click();
+      expect(await tooWide()).toBe(0);
+      await page.getByRole("button", { name: "Run its test" }).click();
+      await page.locator(".result.fails").waitFor();
+      if (width < 980) expect(await page.locator(".result").evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
+      expect(await tooWide()).toBe(0);
+    }, "?survey=2", { viewport: { width, height: 800 } });
   });
 });

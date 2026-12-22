@@ -1,4 +1,4 @@
-> First recorded pass, before the agent was corrected. It can be replayed from the commit that added this file. In the first two passes, all four satisfaction questions of the bike space survey were reversed by mistake, not only the one about the bike space. This was repaired before the final pass.
+> First recorded pass, before the agent was corrected. A pass is one run over all 23 surveys. It can be replayed from the commit that added this file. In the first two passes, all four satisfaction questions of the bike space survey were reversed by mistake, not only the one about the bike space. This was repaired before the final pass.
 
 # claude-haiku-5-5, effort medium: at least one threshold missed
 
@@ -17,7 +17,7 @@
 - Reports the repaired survey could not judge, to be read by a person: optional-blocks: R16: Contact question refuses Next without an answer but shows no message saying so
 - False alarms on surveys with a planted bug: none-with-others: R19: French informed-about-delay question is ungrammatical and does not say the English question's meaning; arrival-skippable: R16: Arrival question can be skipped without an answer; Next goes on to services; arrival-skippable: R19: French informed question is ungrammatical and does not mean "Did we keep you informed"; comment-cut: R5: The "What should we fix first?" text field keeps only 20 characters instead of up to 200
 - False alarms on surveys without one: two-columns: R19: French delay-information question is ungrammatical and does not clearly ask whether we kept the passenger informed
-- Goals not tried, all runs together, each listed in its report: 9
+- Goals not tried: route-always-first: no answer to “How satisfied were you with this service: Bike space?”; none-with-others: no answer to “How satisfied were you with this service: Bike space?”; shower-not-rated: no answer to “How satisfied were you with this service: Shower?”; shower-not-rated: in French: “How satisfied were you with this service: Shower?”; email-unchecked: no answer to “How satisfied were you with this service: Shower?”; optional-blocks: no answer to “May we contact you about your answers?”; french-leftover: no answer to “How satisfied were you with this service: Bike space?”; hostile-note: no answer to “How satisfied were you with this service: Restaurant car?”; hostile-note: no answer to “How satisfied were you with this service: Shower?”
 - Per survey, on average: $0.0185, 136 s of model time, 52.3 model calls
 - Total: $0.43
 

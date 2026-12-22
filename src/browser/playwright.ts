@@ -25,6 +25,10 @@ export function surveySite(browser: Browser, html: string, scenarioId: string, r
       refused.push(url);
       return route.abort();
     });
+    await context.routeWebSocket(/.*/, (socket) => {
+      refused.push(socket.url());
+      void socket.close();
+    });
     const page = await context.newPage();
     page.setDefaultTimeout(TIMEOUT_MS);
     page.on("dialog", (dialog) => void dialog.dismiss());

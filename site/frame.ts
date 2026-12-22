@@ -20,24 +20,40 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 export function load(frame: HTMLIFrameElement, address: string): Promise<Document> {
   return new Promise((ready, failed) => {
     const timer = setTimeout(() => failed(new Error("The survey did not load.")), 10_000);
-    frame.addEventListener(
-      "load",
-      () => {
-        clearTimeout(timer);
-        ready(frame.contentDocument!);
-      },
-      { once: true },
-    );
-    frame.src = address;
+    const loaded = () => {
+      const doc = frame.contentDocument!;
+      // Some browsers announce the empty page of a new frame first.
+      if (doc.URL === "about:blank") return;
+      frame.removeEventListener("load", loaded);
+      clearTimeout(timer);
+      ready(doc);
+    };
+    frame.addEventListener("load", loaded);
+    // Replaced, not added to the history: the browser's Back button must leave this page, not change the survey under it.
+    frame.contentWindow!.location.replace(new URL(address, document.baseURI).href);
   });
 }
 
-/** Shows where the step acts before it acts. */
+/** Shows where the step acts before it acts. Only the survey scrolls: the visitor may be reading further down the page. */
 function point(element: HTMLElement) {
   const target = element.closest<HTMLElement>("label") ?? element;
+  const view = target.ownerDocument.defaultView!;
+  const box = target.getBoundingClientRect();
   target.classList.add("pointed");
-  target.scrollIntoView({ block: "nearest" });
+  if (box.top < 0 || box.bottom > view.innerHeight) view.scrollBy(0, box.top - view.innerHeight / 3);
   return () => target.classList.remove("pointed");
+}
+
+/** The survey gives the focus to each new question. While it is played by code, the focus stays where the visitor left it. */
+function keepingFocus(doc: Document, act: () => void) {
+  const { prototype } = (doc.defaultView as Window & typeof globalThis).HTMLElement;
+  const focus = Object.getOwnPropertyDescriptor(prototype, "focus")!;
+  Object.defineProperty(prototype, "focus", { ...focus, value: () => {} });
+  try {
+    act();
+  } finally {
+    Object.defineProperty(prototype, "focus", focus);
+  }
 }
 
 export class Stopped extends Error {}
@@ -62,13 +78,15 @@ export function frameSurvey(frame: HTMLIFrameElement, scenario: string, repaired
           leave();
           if (pace.stopped?.()) throw new Stopped();
         }
-        if (step.do === "write") {
-          (element as HTMLInputElement).value = step.text;
-          element.dispatchEvent(new Event("input", { bubbles: true }));
-        } else if (role === "menu") {
-          (element as HTMLSelectElement).value = option!;
-          element.dispatchEvent(new Event("change", { bubbles: true }));
-        } else element.click();
+        keepingFocus(doc, () => {
+          if (step.do === "write") {
+            (element as HTMLInputElement).value = step.text;
+            element.dispatchEvent(new Event("input", { bubbles: true }));
+          } else if (role === "menu") {
+            (element as HTMLSelectElement).value = option!;
+            element.dispatchEvent(new Event("change", { bubbles: true }));
+          } else element.click();
+        });
         return { ok: true, role, name };
       },
     };

@@ -11,7 +11,7 @@ const survey = useSurvey();
 const bugs = HELD_OUT.filter((s) => s.kind === "bug");
 const harmless = HELD_OUT.filter((s) => s.kind === "harmless");
 
-test("the control set is complete, found by id, and kept out of the ordinary scenarios", () => {
+test("the held-out set is complete, found by id, and kept out of the ordinary scenarios", () => {
   expect([bugs.length, harmless.length, HELD_OUT.length]).toEqual([6, 2, 8]);
   expect(Object.keys(HELD_OUT_REFERENCE).sort()).toEqual(bugs.map((s) => s.id).sort());
   for (const s of bugs) expect(s.breaks.length && s.breaks.every((id) => (REQUIREMENT_IDS as string[]).includes(id))).toBeTruthy();
