@@ -24,8 +24,8 @@ const copy = (edit: (survey: Survey) => void): Survey => {
 const question = (survey: Survey, id: string): Question => survey.questions.find((q) => q.id === id)!;
 const choice = (survey: Survey, id: string) => question(survey, id) as ChoiceQuestion;
 
-const bug = (id: string, title: string, breaks: string[], edit: (survey: Survey) => void): Scenario => ({ id, kind: "bug", title, breaks, survey: copy(edit), repaired: CLEAN_SURVEY });
-const harmless = (id: string, title: string, edit: (survey: Survey) => void): Scenario => {
+export const bug = (id: string, title: string, breaks: string[], edit: (survey: Survey) => void): Scenario => ({ id, kind: "bug", title, breaks, survey: copy(edit), repaired: CLEAN_SURVEY });
+export const harmless = (id: string, title: string, edit: (survey: Survey) => void): Scenario => {
   const survey = copy(edit);
   return { id, kind: "harmless", title, breaks: [], survey, repaired: survey };
 };

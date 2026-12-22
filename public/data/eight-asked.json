@@ -1,0 +1,307 @@
+{
+ "id": "eight-asked",
+ "number": 7,
+ "kind": "bug",
+ "title": "A score of 8 leads to the question kept for 9 and 10",
+ "breaks": [
+  "R7",
+  "R6"
+ ],
+ "report": {
+  "requirement": "R7",
+  "title": "A score of 8 leads to \"What did you enjoy most?\" instead of skipping to the arrival question",
+  "found": "The page shows \"What did you enjoy most? Select all that apply.\".",
+  "page": 46,
+  "test": {
+   "lang": "en",
+   "steps": [
+    {
+     "do": "choose",
+     "target": "Lyon to Barcelona"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "8"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    }
+   ],
+   "expectation": {
+    "page_should": "not_show",
+    "text": "What did you enjoy most? Select all that apply."
+   }
+  },
+  "used": [
+   {
+    "role": "radio",
+    "name": "Lyon to Barcelona"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "8"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   }
+  ]
+ },
+ "otherReports": [],
+ "pages": 116,
+ "log": [
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Next"
+  },
+  {
+   "kind": "play",
+   "text": "Paris to Vienna → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Next → 3 → Next"
+  },
+  {
+   "kind": "play",
+   "text": "“aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…” → Next"
+  },
+  {
+   "kind": "play",
+   "text": "1 hour late or more → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Yes → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Next → Restaurant car → None of these → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Back"
+  },
+  {
+   "kind": "play",
+   "text": "None of these → Restaurant car → Shower"
+  },
+  {
+   "kind": "play",
+   "text": "Next"
+  },
+  {
+   "kind": "play",
+   "text": "Satisfied → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Very satisfied → Next → Next → Yes → Next"
+  },
+  {
+   "kind": "play",
+   "text": "“not-an-email” → Send my answers"
+  },
+  {
+   "kind": "play",
+   "text": "“tester@example.com” → Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Brussels to Milan → Next → 9 → Next"
+  },
+  {
+   "kind": "play",
+   "text": "The crew → Next → On time → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Bike space → Luggage service → Next → Dissatisfied → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Very satisfied → Next → Back → Back"
+  },
+  {
+   "kind": "play",
+   "text": "Next → Next → Next → No → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Lyon to Barcelona → Next → 7 → Next → Less than 1 hour late → Next → Shower → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Neither satisfied nor dissatisfied → Next → Yes → Next → Send my answers"
+  },
+  {
+   "kind": "play",
+   "text": "“lyon@example.org” → Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Lyon to Barcelona → Next → 8 → Next → On time → Next → Restaurant car → Next"
+  },
+  {
+   "kind": "report",
+   "text": "Reported R7: A score of 8 leads to \"What did you enjoy most?\" instead of skipping to the arrival question"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Brussels to Milan → Next → 6 → Next → Next → Next"
+  },
+  {
+   "kind": "play",
+   "text": "On time → Next → Luggage service → Next → Next → Very dissatisfied"
+  },
+  {
+   "kind": "play",
+   "text": "Next → Yes → Next → “user@@example.com” → Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the French survey"
+  },
+  {
+   "kind": "play",
+   "text": "Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Paris – Vienne → Suivant → 10 → Suivant → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Le lit → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Une heure de retard ou plus → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Oui → Suivant → Restaurant car → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Voiture-restaurant → Douche → Emplacement vélo → Service bagages → Suivant → Très satisfait"
+  },
+  {
+   "kind": "play",
+   "text": "Suivant → Satisfait → Suivant → Insatisfait → Suivant → Ni satisfait ni insatisfait → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Oui → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "“pas-un-email” → Envoyer mes réponses"
+  },
+  {
+   "kind": "play",
+   "text": "“test@exemple.fr” → Envoyer mes réponses"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the French survey"
+  },
+  {
+   "kind": "play",
+   "text": "Lyon – Barcelone → Suivant → 3 → Suivant → “Le wifi” → Suivant → Moins d’une heure de retard → Suivant → Voiture-restaurant → Aucun de ces services → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Retour"
+  },
+  {
+   "kind": "play",
+   "text": "Suivant → Non → Suivant → Envoyer mes réponses"
+  },
+  {
+   "kind": "play",
+   "text": "Envoyer mes réponses"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Paris to Vienna → Next → 0 → Next → Next → 1 hour late or more → Next → Next → I do not remember → Next → Bike space → Shower → None of these"
+  },
+  {
+   "kind": "reminder",
+   "text": "Code listed 3 things not tried yet"
+  },
+  {
+   "kind": "play",
+   "text": "Next → Next → Back"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Paris to Vienna → Next → 10 → Next → The bed → Next → On time → Next → Restaurant car → Bike space → Next → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Satisfied → Next → Next"
+  },
+  {
+   "kind": "reminder",
+   "text": "Code listed 1 thing not tried yet"
+  },
+  {
+   "kind": "play",
+   "text": "Satisfied → Next → Next"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Lyon to Barcelona → Next → 9 → Next → The quiet → Next → On time → Next → Shower → Next → Next"
+  },
+  {
+   "kind": "finish",
+   "text": "Finished"
+  }
+ ]
+}

@@ -114,7 +114,7 @@ export const live = (name: string, effort: Effort, budget: Budget, client = new 
   },
 });
 
-interface Recording {
+export interface Recording {
   scenario: string;
   model: string;
   effort: Effort;

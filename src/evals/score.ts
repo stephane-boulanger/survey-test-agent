@@ -7,7 +7,11 @@ import type { Survey } from "../survey/types.ts";
 import type { Bug, RunResult } from "../tester/agent.ts";
 import { runTest, type BugTest } from "../tester/bug-test.ts";
 
+export type Verdict = "planted" | "false alarm" | "unclear";
+
 export interface Grade {
+  /** One verdict per report, in the order of the run. */
+  verdicts: Verdict[];
   /** One report shows the planted bug. Always false when no bug was planted. */
   caught: boolean;
   /** The report that shows it also names a requirement the bug breaks. */
@@ -28,7 +32,7 @@ function repairedSteps(scenario: Scenario, test: BugTest): Step[] {
   return test.steps.map((step) => (step.do === "choose" && renamed.has(plain(step.target)) ? { ...step, target: renamed.get(plain(step.target))! } : step));
 }
 
-async function verdict(bug: Bug, scenario: Scenario, openRepaired: OpenSurvey): Promise<"planted" | "false alarm" | "unclear"> {
+async function verdict(bug: Bug, scenario: Scenario, openRepaired: OpenSurvey): Promise<Verdict> {
   const result = await runTest(openRepaired, { ...bug.test, steps: repairedSteps(scenario, bug.test) });
   return result.outcome === "passes" ? "planted" : result.outcome === "fails" ? "false alarm" : "unclear";
 }
@@ -36,12 +40,13 @@ async function verdict(bug: Bug, scenario: Scenario, openRepaired: OpenSurvey): 
 /** `openRepaired` opens the scenario's repaired survey. Without a planted bug it is the same survey, so every report is a false alarm. */
 export async function grade(run: RunResult, scenario: Scenario, openRepaired: OpenSurvey): Promise<Grade> {
   const verdicts = await Promise.all(run.bugs.map((bug) => verdict(bug, scenario, openRepaired)));
-  const are = (wanted: (typeof verdicts)[number]) => run.bugs.filter((_, i) => verdicts[i] === wanted);
+  const are = (wanted: Verdict) => run.bugs.filter((_, i) => verdicts[i] === wanted);
   const good = are("planted");
   const reminder = run.events.findIndex((e) => e.type === "reminder");
   const early = run.events.slice(0, reminder < 0 ? undefined : reminder).filter((e) => e.type === "report" && e.confirmed).length;
   const line = (b: Bug) => `${b.requirement}: ${b.title}`;
   return {
+    verdicts,
     caught: good.length > 0,
     rightRequirement: good.some((b) => scenario.breaks.includes(b.requirement)),
     falseAlarms: are("false alarm").map(line),

@@ -1,5 +1,6 @@
 // Draws the survey. Plain DOM and standard form controls, so a test can use the page as a passenger does.
 
+import { el } from "../dom.ts";
 import { back, choose, fill, next, questionAt, start, write, type State } from "./engine.ts";
 import type { ChoiceQuestion, Lang, Survey, TextQuestion } from "./types.ts";
 
@@ -11,14 +12,6 @@ const WORDS = {
 };
 
 const progressText = (percent: number, lang: Lang) => (lang === "en" ? `${percent}% completed` : `Progression : ${percent} %`);
-
-type Child = Node | string | null | undefined;
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, attributes: Record<string, string | boolean | undefined> = {}, ...children: Child[]) {
-  const node = document.createElement(tag);
-  for (const [name, value] of Object.entries(attributes)) if (value !== undefined && value !== false) node.setAttribute(name, value === true ? "" : value);
-  node.append(...children.filter((c): c is Node | string => c !== null && c !== undefined));
-  return node;
-}
 
 export function mountSurvey(root: HTMLElement, survey: Survey, lang: Lang) {
   let state: State = start(survey, lang);

@@ -1,0 +1,486 @@
+{
+ "id": "progress-drops",
+ "number": 15,
+ "kind": "bug",
+ "title": "The progress goes down on the contact question",
+ "breaks": [
+  "R18"
+ ],
+ "report": {
+  "requirement": "R18",
+  "title": "Progress drops from 69% to 40% after the bike space satisfaction question",
+  "found": "The page shows 40%.",
+  "page": 18,
+  "test": {
+   "lang": "en",
+   "steps": [
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "Paris to Vienna"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "9"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "The crew"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "1 hour late or more"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "No"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "Restaurant car"
+    },
+    {
+     "do": "choose",
+     "target": "Bike space"
+    },
+    {
+     "do": "choose",
+     "target": "None of these"
+    },
+    {
+     "do": "choose",
+     "target": "None of these"
+    },
+    {
+     "do": "choose",
+     "target": "Restaurant car"
+    },
+    {
+     "do": "choose",
+     "target": "Bike space"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "Satisfied"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "Very satisfied"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    }
+   ],
+   "expectation": {
+    "page_should": "show_progress_of_at_least",
+    "percent": 69
+   }
+  },
+  "used": [
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "Paris to Vienna"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "9"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "checkbox",
+    "name": "The crew"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "1 hour late or more"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "No"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "checkbox",
+    "name": "Restaurant car"
+   },
+   {
+    "role": "checkbox",
+    "name": "Bike space"
+   },
+   {
+    "role": "checkbox",
+    "name": "None of these"
+   },
+   {
+    "role": "checkbox",
+    "name": "None of these"
+   },
+   {
+    "role": "checkbox",
+    "name": "Restaurant car"
+   },
+   {
+    "role": "checkbox",
+    "name": "Bike space"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "Satisfied"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "Very satisfied"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   }
+  ]
+ },
+ "otherReports": [],
+ "pages": 134,
+ "log": [
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Next"
+  },
+  {
+   "kind": "play",
+   "text": "Paris to Vienna → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Next → 9 → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Next → The crew → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Next → 1 hour late or more → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Next → No → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Next → Restaurant car → Bike space → None of these"
+  },
+  {
+   "kind": "play",
+   "text": "None of these → Restaurant car → Bike space"
+  },
+  {
+   "kind": "play",
+   "text": "Next"
+  },
+  {
+   "kind": "play",
+   "text": "Next → Satisfied → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Very satisfied → Next"
+  },
+  {
+   "kind": "report",
+   "text": "Reported R18: Progress drops from 69% to 40% after the bike space satisfaction question"
+  },
+  {
+   "kind": "play",
+   "text": "Next → Yes → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Send my answers → “not-an-email” → Send my answers"
+  },
+  {
+   "kind": "play",
+   "text": "“a.b@example.com” → Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Brussels to Milan → Next → 3 → Next"
+  },
+  {
+   "kind": "play",
+   "text": "“xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…” → Next"
+  },
+  {
+   "kind": "play",
+   "text": "On time → Next → None of these → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Back"
+  },
+  {
+   "kind": "play",
+   "text": "Next → No → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Lyon to Barcelona → Next → 7 → Next → Less than 1 hour late → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Luggage service → Shower → Next → Dissatisfied → Next → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Very dissatisfied → Next → Yes → Next → “traveller@example.org” → Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Paris to Vienna → Next → 6 → Next → Next → Back → Back"
+  },
+  {
+   "kind": "play",
+   "text": "Next → Next → “yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy…” → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Back → “yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy…” → Next"
+  },
+  {
+   "kind": "play",
+   "text": "1 hour late or more → Next → Yes → Next → Restaurant car → Shower → Bike space → Luggage service → Next → Very satisfied → Next → Neither satisfied nor dissatisfied → Next → Very dissatisfied → Next → Satisfied → Next"
+  },
+  {
+   "kind": "play",
+   "text": "No → Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Brussels to Milan → Next → 8 → Next"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Lyon to Barcelona → Next → 10 → Next → The bed → Breakfast → Next → On time → Next → Shower → Next → Very satisfied → Next → Yes → Next → “a@b.co” → Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the French survey"
+  },
+  {
+   "kind": "play",
+   "text": "Next"
+  },
+  {
+   "kind": "play",
+   "text": "Suivant → Bruxelles – Milan → Suivant → Suivant → 2 → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "“Les sièges” → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Une heure de retard ou plus → Suivant → Non → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Service bagages → Douche → Suivant → Satisfait → Suivant → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Très satisfait → Suivant → Oui → Suivant → “bad-address@” → Envoyer mes réponses"
+  },
+  {
+   "kind": "play",
+   "text": "“ami@exemple.fr” → Envoyer mes réponses"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the French survey"
+  },
+  {
+   "kind": "play",
+   "text": "Suivant → Paris – Vienne → Suivant → 9 → Suivant → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Le lit → Suivant → À l’heure → Suivant → Aucun de ces services → Suivant → Retour"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Lyon to Barcelona → Next → 0 → Next → “Seats” → Next → On time → Next → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Luggage service → Next → Very satisfied → Next → Yes → Next → “a@b” → Send my answers → “a b@c.com” → Send my answers → “@c.com” → Send my answers"
+  },
+  {
+   "kind": "reminder",
+   "text": "Code listed 4 things not tried yet"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Paris to Vienna → Next → 10 → Next → Next → The quiet → Next → On time → Next → Restaurant car → Shower → Bike space → Next → Satisfied → Next → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Dissatisfied → Next → Next → Very satisfied → Next → No → Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the French survey"
+  },
+  {
+   "kind": "play",
+   "text": "Lyon – Barcelone → Suivant → 5 → Suivant → “Wifi” → Suivant → Moins d’une heure de retard → Suivant → Voiture-restaurant → Emplacement vélo → Suivant → Très satisfait → Suivant → Suivant → Insatisfait → Suivant → Suivant"
+  },
+  {
+   "kind": "finish",
+   "text": "Finished"
+  }
+ ]
+}

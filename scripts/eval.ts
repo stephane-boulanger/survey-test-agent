@@ -76,7 +76,7 @@ if (inOrder.length) {
   const text = markdown(args.model, effortUsed, inOrder, measures);
   mkdirSync("out", { recursive: true });
   writeFileSync(`out/eval-${args.model}.md`, text);
-  writeFileSync(`out/eval-${args.model}.json`, JSON.stringify({ model: args.model, measures, outcomes: inOrder }, null, 1));
+  writeFileSync(`out/eval-${args.model}.json`, JSON.stringify({ model: args.model, effort: effortUsed, measures, outcomes: inOrder }, null, 1));
   console.log(`\n${text.split("\n").slice(0, 18).join("\n")}`);
   if (args.strict && (!measures.passes || failures.length)) process.exitCode = 1;
 }

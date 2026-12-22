@@ -31,7 +31,7 @@ describe("a bug report", () => {
     const run = await testSurvey(survey.site("informed-too-early").open, plantedRun("informed-too-early"));
     expect(run.bugs).toHaveLength(1);
     expect(run.bugs[0]!.found).toContain("Did we keep you informed");
-    expect(await grade(run, scenarioById("informed-too-early"), survey.repaired("informed-too-early").open)).toEqual({ caught: true, rightRequirement: true, falseAlarms: [], unclear: [], caughtBeforeReminder: true });
+    expect(await grade(run, scenarioById("informed-too-early"), survey.repaired("informed-too-early").open)).toEqual({ verdicts: ["planted"], caught: true, rightRequirement: true, falseAlarms: [], unclear: [], caughtBeforeReminder: true });
   });
 
   test("is dropped when the page meets the expectation", async () => {

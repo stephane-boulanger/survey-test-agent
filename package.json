@@ -9,10 +9,14 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "eval": "node scripts/eval.ts"
+    "eval": "node scripts/eval.ts",
+    "data": "node scripts/site-data.ts claude-haiku-5-5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

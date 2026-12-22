@@ -1,0 +1,398 @@
+{
+ "id": "email-unchecked",
+ "number": 6,
+ "kind": "bug",
+ "title": "Any text is accepted as an email address",
+ "breaks": [
+  "R15"
+ ],
+ "report": {
+  "requirement": "R15",
+  "title": "Email with no @ sign (missing-at-sign.com) is accepted and the survey ends with a thank-you page",
+  "found": "The page shows \"Thank you for telling us about your night on the Brussels to Milan train.\".",
+  "page": 57,
+  "test": {
+   "lang": "en",
+   "steps": [
+    {
+     "do": "choose",
+     "target": "Brussels to Milan"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "6"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "write",
+     "text": "abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "On time"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "Shower"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "Very dissatisfied"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "Yes"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "write",
+     "text": "missing-at-sign.com"
+    },
+    {
+     "do": "press",
+     "target": "Send my answers"
+    }
+   ],
+   "expectation": {
+    "page_should": "not_show",
+    "text": "Thank you for telling us about your night on the Brussels to Milan train."
+   }
+  },
+  "used": [
+   {
+    "role": "radio",
+    "name": "Brussels to Milan"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "6"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "field",
+    "name": "What should we fix first? (optional)"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "On time"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "checkbox",
+    "name": "Shower"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "Very dissatisfied"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "Yes"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "field",
+    "name": "What is your email address?"
+   },
+   {
+    "role": "button",
+    "name": "Send my answers"
+   }
+  ]
+ },
+ "otherReports": [],
+ "pages": 118,
+ "log": [
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Next"
+  },
+  {
+   "kind": "play",
+   "text": "Paris to Vienna → Next → Next"
+  },
+  {
+   "kind": "play",
+   "text": "3 → Next"
+  },
+  {
+   "kind": "play",
+   "text": "“Trains were cold and late at t…” → Next"
+  },
+  {
+   "kind": "play",
+   "text": "1 hour late or more → Next"
+  },
+  {
+   "kind": "play",
+   "text": "No → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Restaurant car → Shower → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Satisfied → Next → Dissatisfied → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Yes → Next"
+  },
+  {
+   "kind": "play",
+   "text": "“not-an-email” → Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Brussels to Milan → Next → 9 → Next"
+  },
+  {
+   "kind": "play",
+   "text": "The crew → Next → On time → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Shower → Bike space → None of these"
+  },
+  {
+   "kind": "play",
+   "text": "Luggage service"
+  },
+  {
+   "kind": "play",
+   "text": "Next → Very satisfied → Next → Back → Back"
+  },
+  {
+   "kind": "play",
+   "text": "Next → Next → Very satisfied → Next → No → Next"
+  },
+  {
+   "kind": "play",
+   "text": "No → Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Lyon to Barcelona → Next → 7 → Next → Less than 1 hour late → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Luggage service → Restaurant car → Bike space → Next → Satisfied → Next → Satisfied → Next → Satisfied → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Yes → Next → Send my answers"
+  },
+  {
+   "kind": "play",
+   "text": "“traveller@example.com” → Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Paris to Vienna → Next → 0 → Next → Next → 1 hour late or more → Next"
+  },
+  {
+   "kind": "play",
+   "text": "I do not remember → Next → None of these → Next → No → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Brussels to Milan → Next → 6 → Next → “abcdefghij abcdefghij abcdefgh…” → Next"
+  },
+  {
+   "kind": "play",
+   "text": "On time → Next → Shower → Next → Very dissatisfied → Next → Yes → Next → “missing-at-sign.com” → Send my answers"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the French survey"
+  },
+  {
+   "kind": "play",
+   "text": "Paris to Vienna → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Paris – Vienne → Suivant → 0 → Suivant → “Retards” → Suivant → 1 hour late or more"
+  },
+  {
+   "kind": "play",
+   "text": "Une heure de retard ou plus → Suivant → Non → Suivant → Restaurant car"
+  },
+  {
+   "kind": "play",
+   "text": "Voiture-restaurant → Aucun de ces services"
+  },
+  {
+   "kind": "play",
+   "text": "Douche → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Satisfait → Suivant → Oui → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Envoyer mes réponses"
+  },
+  {
+   "kind": "play",
+   "text": "“voyageur@exemple.fr” → Envoyer mes réponses"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the French survey"
+  },
+  {
+   "kind": "play",
+   "text": "Lyon – Barcelone → Suivant → 9 → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "L’équipage → Suivant → À l’heure → Suivant → Emplacement vélo → Service bagages → Suivant → Très satisfait → Suivant → Insatisfait → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Yes → Next"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Lyon to Barcelona → Next → 10 → Next → Next → On time → Next → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Breakfast → Next → On time → Next → Next"
+  },
+  {
+   "kind": "report",
+   "text": "Reported R15: Email with no @ sign (missing-at-sign.com) is accepted and the survey ends with a thank-you page"
+  },
+  {
+   "kind": "reminder",
+   "text": "Code listed 9 things not tried yet"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Paris to Vienna → Next → 8 → Next → Next"
+  },
+  {
+   "kind": "play",
+   "text": "1 hour late or more → Next → Next → Shower → Next → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Yes → Next → Restaurant car → Next → Next"
+  },
+  {
+   "kind": "play",
+   "text": "Satisfied → Next → Next"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the French survey"
+  },
+  {
+   "kind": "play",
+   "text": "Paris – Vienne → Suivant → 8 → Suivant → À l’heure → Suivant → Voiture-restaurant → Suivant → Suivant"
+  },
+  {
+   "kind": "reminder",
+   "text": "Code listed 3 things not tried yet"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the English survey"
+  },
+  {
+   "kind": "play",
+   "text": "Brussels to Milan → Next → 8 → Next → On time → Next → Shower → Bike space → Luggage service → Next → Satisfied → Next → Next → Satisfied → Next → Next → Satisfied → Next → Next"
+  },
+  {
+   "kind": "finish",
+   "text": "Finished"
+  }
+ ]
+}
