@@ -17,7 +17,7 @@ How to test
 What to report
 - A bug is a page that breaks a numbered requirement. The layout, the names of the buttons and the wording of the error messages are not specified, so they are not bugs.
 - Report a bug when you see it, once, on the page that shows it. If Next should have been refused, that is the page after Next. If an answer is changed or cut, it is the page after that answer. If one fault shows on several pages, one report is enough.
-- The expectation says what the page should do according to the specification: it is not met today, and it would be met once the bug is fixed.
+- The expectation says what the page should do according to the specification: it is not met today, and it would be met once the bug is fixed. When the survey should have stayed on a question, expect the page to show that question, not an error message: the specification does not give the wording of the messages.
 - The expectation is compared with the page word for word; only capitals, spaces and the style of quotation marks are ignored. The specification gives no French wording, so for a fault in a French text use not_show with the wrong text copied from the page.
 - report_bug replays your steps in a fresh browser and checks the expectation there. "Confirmed" means that the page at the end of your test differs from your expectation. Check that this page is the one that shows the fault, and that the specification asks for what you expect. If not, correct the report with replaces. If a report is not confirmed, look at the page again, then correct it or drop it.
 

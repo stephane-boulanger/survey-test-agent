@@ -163,7 +163,7 @@ export function game(cases: CaseLine[]) {
         line.className = `result ${passes ? "passes" : "fails"}`;
         line.replaceChildren(el("b", {}, passes ? "Passes" : "Fails"), ` on the ${repaired ? "repaired survey" : "survey"}. ${"found" in result ? result.found : result.error}`);
         live.textContent = line.textContent;
-        if (repaired) control.replaceWith(el("p", { class: "proof" }, "So the test shows this bug and nothing else. That is how every report is graded."));
+        if (repaired) control.replaceWith(el("p", { class: "proof" }, "So this bug is what makes it fail. That is how every report is graded."));
         else {
           const second = button("Repair the bug and run it again", "first", () => void run(true, second));
           control.replaceWith(second);

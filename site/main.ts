@@ -36,6 +36,7 @@ function results(summary: Summary) {
       "tbody",
       {},
       ...shown.thresholds.map((t, i) => el("tr", {}, el("th", { scope: "row" }, t.what, el("small", {}, `Target: ${t.target}`)), ...summary.models.map((m) => cell(m, i)))),
+      el("tr", {}, el("th", { scope: "row" }, "New bugs found, on a control set", el("small", {}, "Written after the agent was final, by an agent that had not seen its results")), ...summary.models.map((m) => el("td", {}, `${m.control.caught} of ${m.control.bugs}`, el("small", {}, falseAlarms(m.control.falseAlarms))))),
       el("tr", {}, el("th", { scope: "row" }, "Cost of testing one survey"), ...summary.models.map((m) => el("td", {}, dollars(m.usdPerSurvey)))),
       el("tr", {}, el("th", { scope: "row" }, "Model time for one survey"), ...summary.models.map((m) => el("td", {}, `${Math.round(m.secondsPerSurvey)} s`))),
     ),
@@ -49,6 +50,7 @@ function results(summary: Summary) {
     el("p", { class: "note" }, `Recorded on ${summary.recorded}, one run per survey. The game above shows ${name(summary.chosen)}.`),
   );
 }
+const falseAlarms = (n: number) => (n === 0 ? "No false alarm" : n === 1 ? "1 false alarm" : `${n} false alarms`);
 const cell = (m: ModelResult, i: number) => {
   const t = m.thresholds[i]!;
   return el("td", { class: t.met ? "met" : "missed" }, t.result, el("small", {}, t.met ? "Met" : "Missed"));

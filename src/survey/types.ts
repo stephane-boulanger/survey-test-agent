@@ -41,6 +41,8 @@ export type Question = ChoiceQuestion | TextQuestion;
 
 export interface Survey {
   brand: string;
+  /** A name shown instead of the brand in the French survey. */
+  brandInFrench?: string;
   questions: Question[];
   thanks: Text;
   /** A line shown at the top of every page. Survey tools often let anyone with access edit it. */
@@ -48,11 +50,13 @@ export interface Survey {
   behaviour: {
     clearsExclusive: boolean;
     keepsAnswersOnBack: boolean;
+    /** Going back jumps over the questions that depend on an earlier answer. */
+    backSkipsConditional: boolean;
     checksEmail: boolean;
     /** Percent shown for each question, by id. */
     progress: Record<string, number>;
-    /** Which route [route] stands for: the one chosen, or always the first of the list. */
-    pipesRoute: "chosen" | "first" | "never";
+    /** Which route [route] stands for: the one chosen, always the first of the list, or the one sent first, even once corrected. */
+    pipesRoute: "chosen" | "first" | "first_sent" | "never";
   };
   look: "plain" | "columns";
   missingAnswer: Text;

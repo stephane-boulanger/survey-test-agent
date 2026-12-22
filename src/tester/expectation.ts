@@ -3,15 +3,18 @@
 import { z } from "zod";
 import { controls, offered, plain, progress, selected, texts, wholeWords, written, type View } from "../browser/view.ts";
 
-export const Expectation = z.union([
+const SHARED = [
   z.strictObject({ page_should: z.literal("show"), text: z.string().describe("A text the page lacks, in the exact words of the specification or of another page.") }),
   z.strictObject({ page_should: z.literal("not_show"), text: z.string().describe("The wrong text, copied from the page.") }),
   z.strictObject({ page_should: z.literal("offer"), answers: z.array(z.string()).describe("Every answer the page should offer, in the right order, in the exact words of the specification or of a page.") }),
-  z.strictObject({ page_should: z.literal("have_selected"), answers: z.array(z.string()).describe("The answers that should be selected on the page, and no other. Empty when none should be.") }),
-  z.strictObject({ page_should: z.literal("hold_text"), length: z.number().int().describe("How many characters the text field should hold after these steps.") }),
+  z.strictObject({ page_should: z.literal("have_selected"), answers: z.array(z.string()).describe("The answers that would be selected on the page if the survey followed the specification, given the order of your steps, and no other. Empty when none would be.") }),
   z.strictObject({ page_should: z.literal("show_progress_of_at_least"), percent: z.number().int().describe("The progress already reached on the page before.") }),
-]);
-export type Expectation = z.infer<typeof Expectation>;
+] as const;
+/** As the agent writes it. It never counts characters: a model counts badly, so code does it. */
+export const ReportedExpectation = z.union([...SHARED, z.strictObject({ page_should: z.literal("keep_text").describe("The text field still holds all of the text written last.") })]);
+export type ReportedExpectation = z.infer<typeof ReportedExpectation>;
+/** As a test holds it. */
+export type Expectation = z.infer<(typeof SHARED)[number]> | { page_should: "hold_text"; length: number };
 
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((text, i) => plain(text) === plain(b[i]!));
 const list = (items: string[]) => items.join(", ") || "none";

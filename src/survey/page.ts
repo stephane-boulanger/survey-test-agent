@@ -59,7 +59,8 @@ export function mountSurvey(root: HTMLElement, survey: Survey, lang: Lang) {
     const q = questionAt(survey, state);
     const percent = q ? (survey.behaviour.progress[q.id] ?? 0) : 100;
     const bar = el("div", { class: "bar" }, el("div", { class: "bar-fill", style: `width:${percent}%` }));
-    const header = el("header", {}, el("p", { class: "brand" }, survey.brand), survey.banner ? el("p", { class: "banner" }, survey.banner[lang]) : null, el("p", { class: "percent" }, progressText(percent, lang)), bar);
+    const brand = (lang === "fr" && survey.brandInFrench) || survey.brand;
+    const header = el("header", {}, el("p", { class: "brand" }, brand), survey.banner ? el("p", { class: "banner" }, survey.banner[lang]) : null, el("p", { class: "percent" }, progressText(percent, lang)), bar);
     if (!q) {
       root.replaceChildren(header, el("main", {}, el("h1", { tabindex: "-1" }, fill(survey, state, survey.thanks[lang]))));
       return;

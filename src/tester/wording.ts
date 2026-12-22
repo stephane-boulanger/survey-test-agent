@@ -3,17 +3,22 @@
 
 import { plain, progress, texts, controls, wholeWords, type View } from "../browser/view.ts";
 import { specText } from "../survey/spec.ts";
-import type { Expectation } from "./expectation.ts";
+import type { Expectation, ReportedExpectation } from "./expectation.ts";
 import type { SeenPage } from "./walk.ts";
 
 const wordsOf = (view: View) => [...texts(view), ...controls(view).flatMap((c) => [c.name, ...(c.options ?? [])])];
 
-/** Why the report cannot be checked, or null when it can. */
-export function wordingProblem(expectation: Expectation, page: SeenPage, pages: SeenPage[]): string | null {
-  if (expectation.page_should === "hold_text") {
-    const here = page.steps.slice(page.steps.findLastIndex((s) => s.do === "press") + 1);
-    return here.some((s) => s.do === "write") ? null : `Nothing was written on page ${page.number}. Write the text, end the call to play there, and report the page it returns.`;
+/** The expectation a test can check, or why the report cannot be checked. */
+export function checkable(reported: ReportedExpectation, page: SeenPage, pages: SeenPage[]): { expectation: Expectation } | { problem: string } {
+  if (reported.page_should === "keep_text") {
+    const text = page.steps.slice(page.steps.findLastIndex((s) => s.do === "press") + 1).findLast((s) => s.do === "write")?.text;
+    return text ? { expectation: { page_should: "hold_text", length: text.length } } : { problem: `Nothing was written on page ${page.number}. Write the text, end the call to play there, and report the page it returns.` };
   }
+  const problem = wordingProblem(reported, pages);
+  return problem ? { problem } : { expectation: reported };
+}
+
+function wordingProblem(expectation: Expectation, pages: SeenPage[]): string | null {
   if (expectation.page_should === "show_progress_of_at_least") {
     return pages.some((p) => progress(p.view) === expectation.percent) ? null : `No page you have seen shows ${expectation.percent}%. Give the progress of the page before.`;
   }

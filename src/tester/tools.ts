@@ -3,7 +3,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { REQUIREMENT_IDS } from "../survey/spec.ts";
-import { Expectation } from "./expectation.ts";
+import { ReportedExpectation } from "./expectation.ts";
 
 export const MAX_STEPS_PER_CALL = 40;
 
@@ -20,7 +20,7 @@ export const INPUTS = {
     page: z.number().int().describe("The number of the page where the test ends: the one that shows the fault. When the survey wrongly accepts, refuses, clears or cuts something, that is the page after the action, not the page before it."),
     requirement: z.enum(REQUIREMENT_IDS as [string, ...string[]]),
     title: z.string().describe("The bug in one short sentence, for the person who will fix it."),
-    expectation: Expectation,
+    expectation: ReportedExpectation,
     replaces: z.number().int().nullable().describe("The number of a recorded bug that this report corrects, or null for a new bug."),
   }),
   finish: z.strictObject({ summary: z.string().describe("Two or three sentences: what you tested and what you found.") }),

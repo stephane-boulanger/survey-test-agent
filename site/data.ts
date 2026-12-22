@@ -54,6 +54,8 @@ export interface ModelResult {
   dropped: number;
   reworded: number;
   falseAlarms: number;
+  /** The control set: surveys written after the agent was last changed, by someone who had not seen its results. */
+  control: { surveys: number; bugs: number; caught: number; falseAlarms: number };
 }
 
 export interface Summary {

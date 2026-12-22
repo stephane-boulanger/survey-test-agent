@@ -11,7 +11,7 @@ import { LIMITS } from "./limits.ts";
 import { firstMessage, SYSTEM_PROMPT } from "./prompt.ts";
 import { INPUTS, MAX_STEPS_PER_CALL, TOOLS, type ToolName } from "./tools.ts";
 import { endOf, pageText, Walks } from "./walk.ts";
-import { wordingProblem } from "./wording.ts";
+import { checkable } from "./wording.ts";
 
 const MAX_TOKENS = 16_000;
 /** The reply is cut or does not follow the tools' format: it is dropped and asked again. */
@@ -99,18 +99,19 @@ export async function testSurvey(open: OpenSurvey, model: Model): Promise<RunRes
     },
 
     async report_bug(raw) {
-      const { page: number, requirement, title, expectation, replaces } = INPUTS.report_bug.parse(raw);
+      const { page: number, requirement, title, expectation: reported, replaces } = INPUTS.report_bug.parse(raw);
       const page = walks.pages[number - 1];
       if (!page) return { text: `There is no page ${number}.`, failed: true };
       if (replaces !== null && !bugs[replaces - 1]) return { text: `There is no bug ${replaces} to replace.`, failed: true };
+      const claim = checkable(reported, page, walks.pages);
+      if ("problem" in claim) {
+        reworded++;
+        events.push({ type: "report", requirement, title, page: number, expectation: "", confirmed: false, replaces, answer: claim.problem });
+        return { text: `Not checked. ${claim.problem}`, failed: true };
+      }
+      const { expectation } = claim;
       const key = JSON.stringify([requirement, expectation]);
       if (replaces === null && bugs.some((b) => JSON.stringify([b.requirement, b.test.expectation]) === key)) return { text: "This bug is already recorded." };
-      const problem = wordingProblem(expectation, page, walks.pages);
-      if (problem) {
-        reworded++;
-        events.push({ type: "report", requirement, title, page: number, expectation: sentence(expectation), confirmed: false, replaces, answer: problem });
-        return { text: `Not checked. ${problem}`, failed: true };
-      }
       if (++attempts > LIMITS.reports) return { text: "This test has used all its reports. Call finish.", failed: true };
       const test: BugTest = { lang: page.lang, steps: page.steps, expectation };
       const result = await runTest(open, test);

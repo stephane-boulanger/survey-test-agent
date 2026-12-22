@@ -77,9 +77,15 @@ describe("a test that ends too early", () => {
     expect(await grade(run, scenarioById("arrival-skippable"), survey.repaired("arrival-skippable").open)).toMatchObject({ caught: true, falseAlarms: [] });
   });
 
+  test("has the characters counted by code", async () => {
+    const run = await testSurvey(survey.site("comment-cut").open, scripted([[open()], [play(REFERENCE["comment-cut"]!.steps)], (params) => [report(Number([...lastResults(params).matchAll(/^Page (\d+)/gm)].at(-1)![1]), "R5", { page_should: "keep_text" })]]));
+    expect(run.bugs[0]!.test.expectation).toEqual({ page_should: "hold_text", length: 46 });
+    expect(await grade(run, scenarioById("comment-cut"), survey.repaired("comment-cut").open)).toMatchObject({ caught: true, falseAlarms: [] });
+  });
+
   test("is refused when it checks a text nobody wrote", async () => {
     const before = REFERENCE["comment-cut"]!.steps.slice(0, -1);
-    const model = scripted([[open()], [play(before)], (params) => [report(Number([...lastResults(params).matchAll(/^Page (\d+)/gm)].at(-1)![1]), "R5", { page_should: "hold_text", length: 67 })], [report(1, "R2", message, "A bug", 4)]]);
+    const model = scripted([[open()], [play(before)], (params) => [report(Number([...lastResults(params).matchAll(/^Page (\d+)/gm)].at(-1)![1]), "R5", { page_should: "keep_text" })], [report(1, "R2", message, "A bug", 4)]]);
     const run = await testSurvey(survey.site("comment-cut").open, model);
     expect(lastResults(model.seen[3]!)).toContain("ERROR Not checked. Nothing was written on page");
     expect(lastResults(model.seen[4]!)).toContain("ERROR There is no bug 4 to replace.");

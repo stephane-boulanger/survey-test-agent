@@ -11,6 +11,8 @@ export interface State {
   at: string;
   answers: Answers;
   message: "missing" | "email" | null;
+  /** The route on the first press of "Next", for a survey that never updates it (see pipesRoute). */
+  firstSentRoute?: string;
 }
 
 export const start = (survey: Survey, lang: Lang): State => ({ lang, at: survey.questions[0]!.id, answers: {}, message: null });
@@ -53,13 +55,14 @@ export function next(survey: Survey, state: State): State {
   if (question.required && answer.length === 0) return { ...state, message: "missing" };
   if (question.kind === "email" && survey.behaviour.checksEmail && !isEmail(answer[0] ?? "")) return { ...state, message: "email" };
   const following = survey.questions.slice(survey.questions.indexOf(question) + 1).find((q) => isAsked(q, state.answers));
-  return { ...state, at: following?.id ?? THANKS, message: null };
+  const firstSentRoute = state.firstSentRoute ?? (question === survey.questions[0] ? answer[0] : undefined);
+  return { ...state, at: following?.id ?? THANKS, message: null, firstSentRoute };
 }
 
 export function back(survey: Survey, state: State): State {
   const question = questionAt(survey, state);
   if (!question) return state;
-  const previous = survey.questions.slice(0, survey.questions.indexOf(question)).findLast((q) => isAsked(q, state.answers));
+  const previous = survey.questions.slice(0, survey.questions.indexOf(question)).findLast((q) => isAsked(q, state.answers) && !(survey.behaviour.backSkipsConditional && q.askIf));
   if (!previous) return state;
   const answers = survey.behaviour.keepsAnswersOnBack ? state.answers : Object.fromEntries(Object.entries(state.answers).filter(([id]) => id !== previous.id));
   return { ...state, at: previous.id, answers, message: null };
@@ -69,7 +72,8 @@ export function back(survey: Survey, state: State): State {
 export function fill(survey: Survey, state: State, text: string): string {
   const route = survey.questions[0];
   if (survey.behaviour.pipesRoute === "never" || route?.kind !== "single") return text;
-  const id = survey.behaviour.pipesRoute === "first" ? route.options[0]!.id : state.answers[route.id]?.[0];
+  const { pipesRoute } = survey.behaviour;
+  const id = pipesRoute === "first" ? route.options[0]!.id : pipesRoute === "first_sent" ? state.firstSentRoute : state.answers[route.id]?.[0];
   const chosen = route.options.find((o) => o.id === id);
   return chosen ? text.replaceAll("[route]", chosen.label[state.lang]) : text;
 }

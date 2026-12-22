@@ -129,6 +129,7 @@ export const CLEAN_SURVEY: Survey = {
   behaviour: {
     clearsExclusive: true,
     keepsAnswersOnBack: true,
+    backSkipsConditional: false,
     checksEmail: true,
     progress: Object.fromEntries(questions.map((q, i) => [q.id, Math.round((i / questions.length) * 100)])),
     pipesRoute: "chosen",

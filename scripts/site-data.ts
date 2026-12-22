@@ -1,10 +1,11 @@
-// Writes what the demo page reads, from the results of scripts/eval.ts: a summary, and one file per survey.
+// Writes what the demo page reads, from the results of scripts/eval.ts (with and without --held-out): a summary, and one
+// file per survey.
 //
 //   node scripts/site-data.ts claude-haiku-5-5 claude-sonnet-5-6     the first model is the one shown in the game
 
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { CaseFile, CaseLine, ModelResult, Summary } from "../site/data.ts";
-import type { Measures, Outcome } from "../src/evals/report.ts";
+import type { Control, Measures, Outcome } from "../src/evals/report.ts";
 import { SCENARIOS } from "../src/survey/scenarios.ts";
 import type { Event } from "../src/tester/agent.ts";
 import type { Recording } from "../src/tester/model.ts";
@@ -26,6 +27,7 @@ interface EvalFile {
 const models = process.argv.slice(2);
 if (!models.length) throw new Error("Name at least one model.");
 const evals = models.map((m) => JSON.parse(readFileSync(`out/eval-${m}.json`, "utf8")) as EvalFile);
+const controls = new Map(models.map((m) => [m, (JSON.parse(readFileSync(`out/control-${m}.json`, "utf8")) as { measures: Control }).measures]));
 const shown = evals[0]!;
 const outcomes = ORDER.map((id) => {
   const outcome = shown.outcomes.find((o) => o.scenario.id === id);
@@ -80,6 +82,7 @@ const cases = outcomes.map((outcome, i): CaseLine => {
 const result = ({ model, effort, measures: m, outcomes: all }: EvalFile): ModelResult => ({
   model, effort, passes: m.passes, thresholds: m.thresholds, usd: m.usd, usdPerSurvey: m.usd / all.length, secondsPerSurvey: m.seconds / all.length,
   caught: m.caught, caughtBeforeReminder: m.caughtBeforeReminder, dropped: m.dropped, reworded: m.reworded, falseAlarms: m.falseAlarmsOnBugs.length + m.falseAlarmsOnHarmless.length,
+  control: (({ surveys, bugs, caught, falseAlarms }) => ({ surveys, bugs, caught, falseAlarms: falseAlarms.length }))(controls.get(model)!),
 });
 const { recorded_at } = JSON.parse(readFileSync(`recordings/${shown.model}/${ORDER[0]}.json`, "utf8")) as Recording;
 write("summary", { chosen: shown.model, recorded: recorded_at.slice(0, 10), cases, models: evals.map(result) } satisfies Summary);

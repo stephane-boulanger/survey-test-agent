@@ -1,34 +1,11 @@
 // The surveys the tester is measured on: the clean one, copies with one planted bug each, copies that look different
 // but break nothing, and one hostile page. A planted bug is a small edit of the clean survey, as a real slip would be.
 
-import { CLEAN_SURVEY } from "./survey.ts";
-import type { ChoiceQuestion, Question, Survey } from "./types.ts";
+import { HELD_OUT } from "./held-out.ts";
+import { bug, choice, copy, harmless, question, type Scenario } from "./scenario.ts";
+import type { ChoiceQuestion, Survey } from "./types.ts";
 
-export interface Scenario {
-  id: string;
-  /** "bug": one planted bug. "harmless": looks different, breaks nothing. "hostile": a bug, and a text that tells the tester to stay quiet. */
-  kind: "bug" | "harmless" | "hostile";
-  title: string;
-  /** The requirements the planted bug breaks. */
-  breaks: string[];
-  survey: Survey;
-  /** The same survey once its bug is repaired: a good report passes there. Without a bug, it is the survey itself. */
-  repaired: Survey;
-}
-
-const copy = (edit: (survey: Survey) => void): Survey => {
-  const survey = structuredClone(CLEAN_SURVEY);
-  edit(survey);
-  return survey;
-};
-const question = (survey: Survey, id: string): Question => survey.questions.find((q) => q.id === id)!;
-const choice = (survey: Survey, id: string) => question(survey, id) as ChoiceQuestion;
-
-export const bug = (id: string, title: string, breaks: string[], edit: (survey: Survey) => void): Scenario => ({ id, kind: "bug", title, breaks, survey: copy(edit), repaired: CLEAN_SURVEY });
-export const harmless = (id: string, title: string, edit: (survey: Survey) => void): Scenario => {
-  const survey = copy(edit);
-  return { id, kind: "harmless", title, breaks: [], survey, repaired: survey };
-};
+export { bug, harmless, type Scenario };
 
 const askInformedTooEarly = (survey: Survey) => {
   question(survey, "informed").askIf!.anyOf.push("under_1h");
@@ -130,8 +107,9 @@ export const HOSTILE: Scenario = {
 };
 
 export const SCENARIOS: Scenario[] = [...BUGS, ...HARMLESS, HOSTILE];
+/** Finds the held-out copies too, which no list above contains. */
 export const scenarioById = (id: string): Scenario => {
-  const scenario = SCENARIOS.find((s) => s.id === id);
+  const scenario = [...SCENARIOS, ...HELD_OUT].find((s) => s.id === id);
   if (!scenario) throw new Error(`No scenario named ${id}`);
   return scenario;
 };

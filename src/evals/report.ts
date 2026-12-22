@@ -53,6 +53,22 @@ export function measure(outcomes: Outcome[]) {
 }
 export type Measures = ReturnType<typeof measure>;
 
+/** The control set has no threshold: it says whether the measures above hold on surveys nobody tuned the agent for. */
+export function control(outcomes: Outcome[]) {
+  const bugs = outcomes.filter((o) => o.scenario.kind === "bug");
+  const line = (o: Outcome) => (alarm: string) => `${o.scenario.id}: ${alarm}`;
+  return {
+    surveys: outcomes.length,
+    bugs: bugs.length,
+    caught: bugs.filter((o) => o.grade.caught).length,
+    missed: bugs.filter((o) => !o.grade.caught).map((o) => o.scenario.title),
+    falseAlarms: outcomes.flatMap((o) => o.grade.falseAlarms.map(line(o))),
+    unclear: outcomes.flatMap((o) => o.grade.unclear.map(line(o))),
+    usd: sum(outcomes.map((o) => o.run.usd)),
+  };
+}
+export type Control = ReturnType<typeof control>;
+
 export function markdown(model: string, effort: string, outcomes: Outcome[], m: Measures): string {
   const n = Math.max(outcomes.length, 1);
   const row = (cells: (string | number)[]) => `| ${cells.join(" | ")} |`;
