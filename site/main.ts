@@ -31,12 +31,13 @@ function results(summary: Summary) {
   const table = el(
     "table",
     {},
-    el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Set before the first run"), ...summary.models.map((m) => el("th", { scope: "col" }, name(m.model))))),
+    el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Measure"), ...summary.models.map((m) => el("th", { scope: "col" }, name(m.model))))),
     el(
       "tbody",
       {},
-      ...shown.thresholds.map((t, i) => el("tr", {}, el("th", { scope: "row" }, t.what, el("small", {}, `Target: ${t.target}`)), ...summary.models.map((m) => cell(m, i)))),
-      el("tr", {}, el("th", { scope: "row" }, "New bugs found, on a control set", el("small", {}, "Written after the agent was final, by an agent that had not seen its results")), ...summary.models.map((m) => el("td", {}, `${m.control.caught} of ${m.control.bugs}`, el("small", {}, falseAlarms(m.control.falseAlarms))))),
+      ...shown.thresholds.map((t, i) => el("tr", {}, el("th", { scope: "row" }, t.what, el("small", {}, `Target set before the first run: ${t.target}`)), ...summary.models.map((m) => cell(m, i)))),
+      el("tr", {}, el("th", { scope: "row" }, "False alarms on the 19 surveys with a bug"), ...summary.models.map((m) => el("td", {}, String(m.falseAlarms)))),
+      el("tr", {}, el("th", { scope: "row" }, "New bugs found, on a control set", el("small", {}, "Written by an agent that had not seen any result")), ...summary.models.map((m) => el("td", {}, `${m.control.caught} of ${m.control.bugs}`, el("small", {}, falseAlarms(m.control.falseAlarms))))),
       el("tr", {}, el("th", { scope: "row" }, "Cost of testing one survey"), ...summary.models.map((m) => el("td", {}, dollars(m.usdPerSurvey)))),
       el("tr", {}, el("th", { scope: "row" }, "Model time for one survey"), ...summary.models.map((m) => el("td", {}, `${Math.round(m.secondsPerSurvey)} s`))),
     ),
@@ -56,6 +57,23 @@ const cell = (m: ModelResult, i: number) => {
   return el("td", { class: t.met ? "met" : "missed" }, t.result, el("small", {}, t.met ? "Met" : "Missed"));
 };
 
+function lessons() {
+  const lesson = (title: string, text: string) => el("li", {}, el("h3", {}, title), el("p", {}, text));
+  return el(
+    "section",
+    { class: "lessons", "aria-labelledby": "lessons" },
+    el("h2", { id: "lessons" }, "What its mistakes changed"),
+    el(
+      "ol",
+      {},
+      lesson("First pass: 16 of 18, one false alarm", "The agent had seen both missed bugs, but its tests stopped one page too early. The tool now says where a test ends, and a report can be replaced by a better one."),
+      lesson("Second pass: 15 of 18, no false alarm", "One test expected 91 characters where the text had 90. Models count badly, so code now counts."),
+      lesson("Final pass: 18 of 18, no false alarm", "Fixing an agent on the surveys that measure it can flatter it. So eight new surveys, written by an agent that had not seen any result, were run once after the last change."),
+    ),
+    el("p", { class: "note" }, "All three passes used Claude Haiku 5.5. False alarms are those on the four surveys without a bug."),
+  );
+}
+
 function limits() {
   return el(
     "section",
@@ -66,6 +84,7 @@ function limits() {
       {},
       el("li", {}, "One invented survey of about 13 pages. A real one can be longer and its rules less clear."),
       el("li", {}, "The bugs were planted by the author of the agent. They are common survey faults, not a sample of real ones."),
+      el("li", {}, "The author had read the control set before the last change to the agent, but had not run it."),
       el("li", {}, "A model can answer differently each time. These are single runs, not averages."),
     ),
   );
@@ -83,6 +102,7 @@ async function start() {
       el("div", { class: "night" }, el("div", { class: "hero" }, el("h1", {}, "Find the bug before the agent does"), el("p", {}, "An AI agent tested these 23 surveys in a real browser. For each bug it wrote a test that proves it. A window is lit when the agent was right.")), play.node),
       how(),
       results(summary),
+      lessons(),
       limits(),
     ),
     el("footer", {}, el("p", {}, "Velane Night Trains, its routes and its survey are invented."), link(REPO, "Read how it works")),

@@ -126,16 +126,22 @@ const fingerprint = (params: Params) => createHash("sha256").update(JSON.stringi
 export const recordingPath = (dir: string, model: string, scenario: string) => `${dir}/${model}/${scenario}.json`;
 
 /** Keeps every reply on disk as it arrives. The file takes its final name only when the run is over, so a run cut half
- * way is never taken for a recording, and what it cost stays readable. */
-export function recorded(model: Model, dir: string, scenario: string, now: string): Model & { done(): void } {
+ * way is never taken for a recording, and what it cost stays readable. With `resume`, a run cut half way goes on: the
+ * calls already paid for are answered from its file, as long as the requests are the same. */
+export function recorded(model: Model, dir: string, scenario: string, now: string, resume = false): Model & { done(): void } {
   const path = recordingPath(dir, model.name, scenario);
   const partial = `${path}.partial`;
   const recording: Recording = { scenario, model: model.name, effort: model.effort, recorded_at: now, calls: [] };
+  const paid = resume && existsSync(partial) ? (JSON.parse(readFileSync(partial, "utf8")) as Recording).calls : [];
   return {
     ...model,
     async call(params) {
-      const reply = await model.call(params);
-      recording.calls.push({ request: fingerprint(params), reply });
+      const request = fingerprint(params);
+      const earlier = paid[recording.calls.length];
+      if (earlier && earlier.request !== request) throw new RecordingError(`${partial} was recorded for other requests: record this survey again without --resume.`);
+      const reply = earlier?.reply ?? (await model.call(params));
+      recording.calls.push({ request, reply });
+      if (earlier) return reply;
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(partial, `${JSON.stringify(recording, null, 1)}\n`);
       return reply;

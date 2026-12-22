@@ -1,20 +1,126 @@
 {
  "id": "comment-cut",
- "number": 13,
+ "number": 1,
  "kind": "bug",
  "title": "The comment is cut after 20 characters",
  "breaks": [
   "R5"
  ],
- "report": null,
- "otherReports": [
-  {
-   "requirement": "R5",
-   "title": "The \"What should we fix first?\" text field keeps only 20 characters instead of up to 200",
-   "falseAlarm": true
-  }
- ],
- "pages": 132,
+ "report": {
+  "requirement": "R5",
+  "title": "“What should we fix first?” cuts text to 20 characters instead of accepting up to 200",
+  "found": "The text field holds 20 characters.",
+  "page": 10,
+  "test": {
+   "lang": "en",
+   "steps": [
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "Brussels to Milan"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "choose",
+     "target": "6"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "write",
+     "text": "abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij abcdefghij ab"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "press",
+     "target": "Back"
+    },
+    {
+     "do": "press",
+     "target": "Back"
+    },
+    {
+     "do": "press",
+     "target": "Next"
+    },
+    {
+     "do": "write",
+     "text": "abcdefghij abcdefghij abcdefghij"
+    }
+   ],
+   "expectation": {
+    "page_should": "hold_text",
+    "length": 32
+   }
+  },
+  "used": [
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "Brussels to Milan"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "radio",
+    "name": "6"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "field",
+    "name": "What should we fix first? (optional)"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "button",
+    "name": "Back"
+   },
+   {
+    "role": "button",
+    "name": "Back"
+   },
+   {
+    "role": "button",
+    "name": "Next"
+   },
+   {
+    "role": "field",
+    "name": "What should we fix first? (optional)"
+   }
+  ]
+ },
+ "otherReports": [],
+ "pages": 117,
  "log": [
   {
    "kind": "open",
@@ -22,31 +128,39 @@
   },
   {
    "kind": "play",
-   "text": "Next"
+   "text": "Next → Brussels to Milan → Next → Next → 6 → Next"
   },
   {
    "kind": "play",
-   "text": "Paris to Vienna → Next → Next → 9 → Next"
+   "text": "“abcdefghij abcdefghij abcdefgh…” → Next → Back"
   },
   {
-   "kind": "open",
-   "text": "Opened the English survey"
+   "kind": "report",
+   "text": "Tried to report R5: “What should we fix first?” cuts text to 20 characters instead of accepting up to 200.. Not kept"
   },
   {
-   "kind": "play",
-   "text": "Paris to Vienna → Next"
-  },
-  {
-   "kind": "play",
-   "text": "9 → Next → Next → The bed → Next"
+   "kind": "report",
+   "text": "Tried to report R5: “What should we fix first?” cuts text to 20 characters instead of accepting up to 200.. Not kept"
   },
   {
    "kind": "play",
-   "text": "1 hour late or more → Next → Next → Yes → Next"
+   "text": "Back"
   },
   {
    "kind": "play",
-   "text": "Restaurant car → None of these → Shower → Bike space"
+   "text": "Next → “abcdefghij abcdefghij abcdefgh…”"
+  },
+  {
+   "kind": "report",
+   "text": "Reported R5: “What should we fix first?” cuts text to 20 characters instead of accepting up to 200."
+  },
+  {
+   "kind": "play",
+   "text": "“” → Next → Next → 1 hour late or more → Next → Next"
+  },
+  {
+   "kind": "play",
+   "text": "No → Next → Next → None of these → Shower"
   },
   {
    "kind": "play",
@@ -54,23 +168,23 @@
   },
   {
    "kind": "play",
-   "text": "None of these → Restaurant car → Shower → Luggage service → Next"
+   "text": "Restaurant car → Bike space → Luggage service → Shower → Next → Next → Very dissatisfied → Next → Dissatisfied → Next → Satisfied → Next → Very satisfied → Next"
   },
   {
    "kind": "play",
-   "text": "Satisfied → Next → Very satisfied → Next → Dissatisfied → Next"
+   "text": "Next → Yes → Next → Next → “john” → Next"
   },
   {
    "kind": "play",
-   "text": "Yes → Next"
+   "text": "Send my answers → “john” → Send my answers → “john@example” → Send my answers"
   },
   {
    "kind": "play",
-   "text": "“bad@address” → Send my answers"
+   "text": "“john smith@example.com” → Send my answers → “@example.com” → Send my answers → “john@.com” → Send my answers"
   },
   {
    "kind": "play",
-   "text": "“tester@example.com” → Send my answers"
+   "text": "“jane.doe+trains@subdomain.exam…” → Send my answers"
   },
   {
    "kind": "open",
@@ -78,31 +192,15 @@
   },
   {
    "kind": "play",
-   "text": "Brussels to Milan → Next → 3 → Next"
+   "text": "Lyon to Barcelona → Next → 7 → Next → Back → 9 → Next → Next → “The beds” → Next → Less than 1 hour late → Next → Back → Back → Back → Back"
   },
   {
    "kind": "play",
-   "text": "“aaaaaaaaaabbbbbbbbbbcccccccccc…” → Next → Less than 1 hour late → Next"
+   "text": "The quiet → Next → Less than 1 hour late → Next → Back → Back → Back → Back"
   },
   {
    "kind": "play",
-   "text": "Back → Back"
-  },
-  {
-   "kind": "play",
-   "text": "“Seats were cramped and the hea…” → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Back → “The heating in the second carr…” → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Next → None of these → Next → No → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Send my answers"
+   "text": "Paris to Vienna → Next → 8 → Next → On time → Next → Luggage service → None of these → Next → Back → Next → No → Send my answers"
   },
   {
    "kind": "open",
@@ -110,31 +208,11 @@
   },
   {
    "kind": "play",
-   "text": "Lyon to Barcelona → Next → 7 → Next"
+   "text": "Paris to Vienna → Next → 0 → Next → Back → 10 → Next → The bed → Breakfast → Next → 1 hour late or more → Next → Yes → Next → Bike space → Restaurant car → Next → Neither satisfied nor dissatisfied → Next → Satisfied → Next → Back → Back → Back → Back → Back"
   },
   {
    "kind": "play",
-   "text": "1 hour late or more → Next → No → Next → Luggage service → Bike space → Next → Very dissatisfied → Next → Neither satisfied nor dissatisfied → Next → No → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Send my answers"
-  },
-  {
-   "kind": "open",
-   "text": "Opened the English survey"
-  },
-  {
-   "kind": "play",
-   "text": "Lyon to Barcelona → Next → 6 → Next → Next → On time → Next → Restaurant car → Next → Satisfied → Next → Yes → Next → Send my answers"
-  },
-  {
-   "kind": "open",
-   "text": "Opened the English survey"
-  },
-  {
-   "kind": "play",
-   "text": "Brussels to Milan → Next → 8 → Next → 1 hour late or more → Next → I do not remember → Next → Shower → Next → Dissatisfied → Next → Yes → Next → “tester@example.com” → Send my answers"
+   "text": "Back → Next → On time → Next → Restaurant car → Bike space → Luggage service → Next → Very satisfied → Next → Yes → Next → “a@b.com” → Back → Next → Back → Back"
   },
   {
    "kind": "open",
@@ -142,39 +220,27 @@
   },
   {
    "kind": "play",
-   "text": "Paris to Vienna → Next → 0 → Next"
+   "text": "Suivant → Lyon – Barcelone → Suivant → Suivant → 3 → Suivant → “Le bruit dans les couloirs la …” → Suivant → Suivant → 1 heure de retard ou plus → Suivant → Suivant"
   },
   {
    "kind": "play",
-   "text": "Paris – Vienne → Suivant → 0 → Suivant"
+   "text": "Une heure de retard ou plus → Suivant → Suivant"
   },
   {
    "kind": "play",
-   "text": "Suivant → Retour → Suivant → Suivant"
+   "text": "Non → Suivant → Suivant"
   },
   {
    "kind": "play",
-   "text": "Une heure de retard ou plus → Suivant"
+   "text": "Voiture-restaurant → Aucun de ces services → Douche → Voiture-restaurant → Emplacement vélo → Service bagages → Suivant → Suivant → Très satisfait → Suivant"
   },
   {
    "kind": "play",
-   "text": "Oui → Suivant → Restaurant car → Shower → Suivant"
+   "text": "Satisfait → Suivant → Insatisfait → Suivant → Ni satisfait ni insatisfait → Suivant → Suivant → Oui → Suivant"
   },
   {
    "kind": "play",
-   "text": "Voiture-restaurant → Douche → Suivant → Très insatisfait"
-  },
-  {
-   "kind": "play",
-   "text": "Suivant → Très satisfait → Suivant → Oui → Suivant"
-  },
-  {
-   "kind": "play",
-   "text": "“pas-un-email” → Envoyer mes réponses"
-  },
-  {
-   "kind": "play",
-   "text": "“test@example.fr” → Envoyer mes réponses"
+   "text": "Envoyer mes réponses → “abc” → Envoyer mes réponses → “a@b.com” → Envoyer mes réponses"
   },
   {
    "kind": "open",
@@ -182,47 +248,11 @@
   },
   {
    "kind": "play",
-   "text": "Lyon – Barcelone → Suivant → 10 → Suivant"
-  },
-  {
-   "kind": "play",
-   "text": "Le petit-déjeuner → Suivant → Moins d’une heure de retard → Suivant → Aucun de ces services → Douche → Suivant → Ni satisfait ni insatisfait → Suivant → Non → Suivant"
-  },
-  {
-   "kind": "open",
-   "text": "Opened the English survey"
-  },
-  {
-   "kind": "play",
-   "text": "Lyon to Barcelona → Next → 10 → Next → Breakfast → The crew → Next → On time → Next → None of these → Next → No → Next → Send my answers"
-  },
-  {
-   "kind": "report",
-   "text": "Reported R5: The \"What should we fix first?\" text field keeps only 20 characters instead of up to 200"
-  },
-  {
-   "kind": "open",
-   "text": "Opened the English survey"
-  },
-  {
-   "kind": "play",
-   "text": "Paris to Vienna → Next → 10 → Next → The bed → Next → Less than 1 hour late → Next → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Bike space → Next → Next → Satisfied → Next → Next"
+   "text": "Bruxelles – Milan → Suivant → 10 → Suivant → Suivant"
   },
   {
    "kind": "reminder",
-   "text": "Code listed 5 things not tried yet"
-  },
-  {
-   "kind": "play",
-   "text": "Back → Back → Back → Back → Back"
-  },
-  {
-   "kind": "play",
-   "text": "Satisfied → Next"
+   "text": "Code listed 3 things not tried yet"
   },
   {
    "kind": "open",
@@ -230,15 +260,7 @@
   },
   {
    "kind": "play",
-   "text": "Paris to Vienna → Next → 10 → Next → The bed → Next → On time → Next → Restaurant car → Shower → Luggage service → Next → Next → Very satisfied → Next → Next → Dissatisfied → Next → Next"
-  },
-  {
-   "kind": "open",
-   "text": "Opened the French survey"
-  },
-  {
-   "kind": "play",
-   "text": "Bruxelles – Milan → Suivant → 8 → Suivant → À l’heure → Suivant → Emplacement vélo → Service bagages → Suivant → Satisfait → Suivant → Très satisfait → Suivant → Suivant"
+   "text": "Paris to Vienna → Next → 8 → Next → On time → Next → Shower → Bike space → Luggage service → Next → Next → Satisfied → Next → Next → Satisfied → Next → Next"
   },
   {
    "kind": "finish",

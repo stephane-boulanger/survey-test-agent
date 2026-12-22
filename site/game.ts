@@ -14,6 +14,8 @@ const NOTHING = "none";
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const narrow = matchMedia("(max-width: 980px)");
 const pages = (n: number) => `${n} ${n === 1 ? "page" : "pages"}`;
+/** A long visit plays faster, so that none lasts more than about ten seconds. */
+const pause = (steps: number, longest: number, total: number) => Math.min(longest, Math.round(total / Math.max(steps, 1)));
 const short = (text: string) => (text.length > 40 ? `${text.slice(0, 40)}…` : text);
 const say = (step: Step) => (step.do === "write" ? `Wrote “${short(step.text)}”` : step.do === "press" ? `Pressed ${step.target}` : `Chose ${step.target}`);
 
@@ -119,7 +121,7 @@ export function game(cases: CaseLine[]) {
     windowTitle.textContent = "The agent’s visit";
     const steps = el("ol", { class: "steps" });
     const pace = {
-      delay: calm.matches ? 250 : 650,
+      delay: pause(report.test.steps.length, calm.matches ? 250 : 650, 9000),
       onStep: (step: Step) => {
         steps.append(el("li", {}, say(step)));
         steps.scrollTop = steps.scrollHeight;
@@ -158,7 +160,7 @@ export function game(cases: CaseLine[]) {
       const line = el("p", { class: "result" }, "Running…");
       control.before(line);
       try {
-        const result = await runTest(frameSurvey(frame, file.id, repaired, { delay: calm.matches ? 0 : 140, stopped: () => turn !== mine }), report.test);
+        const result = await runTest(frameSurvey(frame, file.id, repaired, { delay: calm.matches ? 0 : pause(report.test.steps.length, 140, 2500), stopped: () => turn !== mine }), report.test);
         const passes = result.outcome === "passes";
         line.className = `result ${passes ? "passes" : "fails"}`;
         line.replaceChildren(el("b", {}, passes ? "Passes" : "Fails"), ` on the ${repaired ? "repaired survey" : "survey"}. ${"found" in result ? result.found : result.error}`);

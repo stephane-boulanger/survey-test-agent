@@ -1,0 +1,1765 @@
+{
+ "scenario": "route-always-first",
+ "model": "claude-sonnet-5-6",
+ "effort": "medium",
+ "recorded_at": "2026-12-22T12:18:23.905Z",
+ "calls": [
+  {
+   "request": "4e582df1c43fae07b0bd3741bcf345cf",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_0164RpChtuSvGhp5c9eo3YVC",
+      "name": "open_survey",
+      "input": {
+       "language": "en"
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 4,
+     "output": 48,
+     "cache_read": 0,
+     "cache_write": 3739
+    },
+    "usd": 0.0098355,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 1079
+   }
+  },
+  {
+   "request": "592c2ca23f9191086aa0f9fbde017aed",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01FDsrabU6o5tGEpbcZX5bLZ",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Brussels to Milan"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "6"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 138,
+     "cache_read": 3739,
+     "cache_write": 129
+    },
+    "usd": 0.0020804,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 1572
+   }
+  },
+  {
+   "request": "b8d29a0eb51087bff3ccf19562bd83f2",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSqwYKEAgkGAI4AUIIdGhpbmtpbmcSDMABoFveAlspbpL3uhoMZ+4Y94oWD7V9B2PLIjAoc5qMHPyPBu5QiRNbSBYtHcvfcpU635Td1GklBgQ8bkygRBcuvxlBj2sZkvlR1s8qyAXyIIZMG6ok7favVDfNs+/ZClE/cdulQwPlXWAhRzkgS9cGZE4iV8qY0Fmj3roaRULOBw6Nw/f8o2O6/3ntLCKvoXeXKm8oVa4v/FC7AnjK6CSdxdNGMbyTElwlSbXdU5Dgtiqrxovlt9NCwsprSvKFL0N6wMSMDTkQeN0Xv1v4x/Ki27kLncUgbQHaAr8wqNL3dfIr4tQK/TXXuHjqv2Cl/XHygkXOvozhfVmizxZlVlHMusTRNYk/43MQl3Zzy9yEPC1QEfsVwW44nKzws+wD2gnq8ZZxQiLgjxZVQmQnhN2W3GgP83MAZtNOJAcWqJ6ORB2XQttVHOAw/r1YvhnuV+DvUEwExFkLAemuk8+5LrYZty2emAZOReNPRy+q0BBKpMNAYkLpIAaRgoRRx/FdXiovUgwHBEuel7UlXpt+BfLGJKt8hRWDFHiTAzjHDk+f0BxvZmlceNTogPfSvr7kGeyBC9cQH6CKaHWhj9ExSzjrzq8r+EBUMzeRDy3hGNDg4ns8cbYa9iCDm3KjwgDwTdQHukNxw0xqPztz7hBjFPuHk0q4B7AwKAzzPizkAanPcFy6NzAJtmNHVFig3/cXBQxeApFUOcaQvqfXVAgM0LgLD8oPMb86hXU+oyEfDKchcKC1yoOjrzLJRWjohNjlmBKW++dWd3fXIEK/i4koUYIwZn2kdHlsCintGukAKyFhAUcqz+yBEDSZAC67pgUK5oA9Kko7IEqWWfVT8/AVI4HlQHf45cAsvXFWu4pydGcWayyJIO9+6LlI3ZCqiHiFdyRt0tch0L1QhMJfCuws9HLjKUdSxuKbWC6XaSaU4SQY8gNfRJNUoNgbywqcOCx2aQ71370Uona8zFh2sO5NSl/UDnkh72PqnfRgxW/B77jbF3b75th4UogTvvjg7LkrMzaenitl2yRCWr1Y5GYKNFM/XWWcV68lGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_012w8ZEyfHPd1tNr4RkigxjG",
+      "name": "report_bug",
+      "input": {
+       "page": 3,
+       "requirement": "R3",
+       "title": "Recommendation question names Paris to Vienna when Brussels to Milan was chosen.",
+       "expectation": {
+        "page_should": "show",
+        "text": "How likely are you to recommend the Brussels to Milan night train to a friend?"
+       },
+       "replaces": null
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01CoxYbHuPNgozEB1De1R5cj",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "write",
+         "text": "abcdefghi1abcdefghi2abcdefghi3abcdefghi4abcdefghi5abcdefghi6abcdefghi7abcdefghi8abcdefghi9abcdefghi0abcdefghi1abcdefghi2abcdefghi3abcdefghi4abcdefghi5abcdefghi6abcdefghi7abcdefghi8abcdefghi9abcdefghi0"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 470,
+     "cache_read": 3868,
+     "cache_write": 657
+    },
+    "usd": 0.0067333,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 3412
+   }
+  },
+  {
+   "request": "6377955cbf9c8b67b98eb98c564a8ab5",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_015Q1Re1VAjGJARohVPk95hx",
+      "name": "report_bug",
+      "input": {
+       "page": 3,
+       "requirement": "R3",
+       "title": "Recommendation question names Paris to Vienna when Brussels to Milan was chosen.",
+       "expectation": {
+        "page_should": "not_show",
+        "text": "How likely are you to recommend the Paris to Vienna night train to a friend?"
+       },
+       "replaces": null
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01VkU7bFnHcBqdJZ3SuGp5qg",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "write",
+         "text": "abcdefghi1abcdefghi2abcdefghi3abcdefghi4abcdefghi5abcdefghi6abcdefghi7abcdefghi8abcdefghi9abcdefghi0abcdefghi1abcdefghi2abcdefghi3abcdefghi4abcdefghi5abcdefghi6abcdefghi7abcdefghi8abcdefghi9abcdefghi0X"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 406,
+     "cache_read": 4525,
+     "cache_write": 812
+    },
+    "usd": 0.0065465,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 2826
+   }
+  },
+  {
+   "request": "16dee58e115acc6330fd9c77f5f2b3aa",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS3QYKEAgkGAI4AUIIdGhpbmtpbmcSDAEfo5cnFdrxlESRbRoMnfaDIqbPpX3yHzRoIjCKnUArFk0nifsCC9//c7JOcht4XHfSUg9bV9RZK04jZKg7umUXg2SGi0EFsy4FHHgq+gUJdA8Iu5BhM+UraqTf9JGuQZMyB9x2CUWcdPpB2mcF9Vw1U3hKMUntf37U2cnBvjGnn6Cr02TU8G6Fke6HPRmjYcWreRgnafBqrm4tyS3Cw1vcpaat0QZMMSzLxWA0+y1f1df2ZtpHsIjOJKuvWpH/my6bJn+8m1VgahMseHyMEoIT7EEIEePT+kQfQi+Xjl2oulE3au0RI3/Jh72nYo0VSxq2Ow+vYwtu+VjE80LI4c7gR2gbwhOs7yoG3Vy8kmV5WjonFBl9lPEOmYDX7BJzaHFCOI9c/pJcgKcMElQmzExmJyvcwywoFx7TNkFeBmbW1sqCtnDmRfZPqJ8wu+TPL8QT15nDDtl2kfGsqf/53LgHQp2c5S8NhD4ln1aBuIkipC0PBhtAvI+kSkT9EJqJDEjPG/JKtVDThDi8s3lPRn6Sy24EwVH+GMGfjoQjGmb47IwVHfjuujQBeLI0EuCawLzInwjTxCefKkZmzvJ9P5bwkqELkrRazdT90x9bv8YhWLllq0IQ5PRROpawVrYqYtMFk4lmtMlJ5+WmMbEY/EuXuxRCCrYDakA+XU7/VDVXhor6vS7+L9QglPgjss1WAZ6chaQ8m2A/lb2+NaYBzq0ZfqPISPAZv0rUz83GPyQgZi1pBWSoRcsGpW0oJwMPjlnem8wmTYavjf48O3k2VhO+e1FF0XrH/kazxyx3izj21kdxX7a2mSGKG2MgBqFFoG9BNhq9XbCUGCV4WOOSKruuDZTQDsaeqFaArMMcOg9KGM6G915zIFCl4/EGDXV6ikE1Z0lYac2qKGUDfbJRglE7Z2qDAnE+3fBLOkffuKHvUZV/n3SkksIaFPw1eEamae2gvr02x6D3HOcg91dF5h3cuDpXCrp/QhH17o9PNEOO6weQhz9d37+n/b06zg9MoySaGtke6YTrr1mLPAshpeyG3vEEqvExzjQo2ct2EtbAJojcrJ7l6IcSXusnCyWjfOL0BePLznT15dqAjBnbLUl/OKfv0X3bzz8YAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_019Z1KokadHaY6YFvrAwj8pU",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "1 hour late or more"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 275,
+     "cache_read": 5337,
+     "cache_write": 742
+    },
+    "usd": 0.0051427,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 2351
+   }
+  },
+  {
+   "request": "99f361bfb90d19ca628035c89e889469",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01QZBvLgRriZZkdcLtpEurGZ",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "No"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "None of these"
+        },
+        {
+         "do": "choose",
+         "target": "Shower"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 130,
+     "cache_read": 6079,
+     "cache_write": 1912
+    },
+    "usd": 0.0066919,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 1469
+   }
+  },
+  {
+   "request": "84de1e46ae308c970b877aeb82a7aae2",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSvwYKEAgkGAI4AUIIdGhpbmtpbmcSDH7z3OQ+oOx0yZ7T5xoMPxI7s9kH+fvafluFIjDOyd4puhXg7Pw/C6hNOdZ1+z/JNyG6Rl7+tbA9RGGl4IOr89M4TADhti6HN8K2lIQq3AVC9Zbk9PrVLqN6ZeDE2l2XGCe822VQql0r2EMYWBkWo5gwG/9k2FbqSp2ZD8lVwM2o2NIy0myRUpp20uczTWMheJoGCTSjyxZ2DMMpLq747NZsWe/ZxzUpCgAEXlvTsuTvj2tv5UxG7Qac3j1gc0nsXJjXgpzBGYF1KlZzF+5TcHgqxIDKt/IiIfzUUrEOKQFgMNsmiDFP0PNhYWN48tNVnXl6ahfGLFmGV2bfQPG2PRbh6Sy+tIq+8Zudtlz9jinVGuySU64cCciFA4wFbJIilnzgNzTDZhPhgONe7LXn8f6+30vh05IgAbzKkzv7NSvLlrJTmECAAUC6PCnmi8jenERWUosBvIm4k2SpRvnqLpEm53gwcKvUutMbpRXlFw49X0xgYWg+WZcgH78kvf4ySvTuH4unM8Do4cRhKuzug6qUe2I+mmAGYMf/EzmULt3HFQSsM1PE8Cl5npZaBWnot00IakEYct620WZB/gz4elmpVU/NNQe/Se/iQlpgB0V3oL3kSYZwyw5djg1xCk+7v9UxfVeZ1arf2LHzNABCsiw0c2F4GZJGzUnChZY+GNUnj1QaGfj9D6sv/K/5yXdPyubNmbCBxyg9GTb0QbfjS2OPS+oe8g/wIvypceHjOxdXsW7aSRWSASkz3Jke84yXT/Zf/56iyVtZda7TKKo+59IZwNJhz7pASogo5zLpretf/ITrSWC3XfriKXsc8jQ8XJY3Gb/xxv0y2+N0FVh7wF/g0o8Q7UD2Lbr05wYFz5EQyjEAkJ7zlJvsuGXfn3+LyrojHEm6uuByt5swiNUMpLBcp3BImUuEWa8giADCeZtNm/DsPBvuFtDsERh8GhlVY/N1c20iniDwxx80d9LuT8PqH9car5ssA0I0sDUf3P5IGpOw5Ctayz4rG0mi9q6SAYubs53x9t11/E0KaPMVtIiFREFnL9tiUbV+IqW0MXlWTm2aYD698iMRSfQYAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_011QMugt6kU6Fq2Whuiw5Wrh",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "None of these"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01XRZhADEBMaDJzcHhsGmXpa",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "Luggage service"
+        },
+        {
+         "do": "choose",
+         "target": "Bike space"
+        },
+        {
+         "do": "choose",
+         "target": "Restaurant car"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Satisfied"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Very dissatisfied"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Very satisfied"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 331,
+     "cache_read": 7991,
+     "cache_write": 450
+    },
+    "usd": 0.005238100000000001,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 2674
+   }
+  },
+  {
+   "request": "8a12fb4d51160f7c352ec0468ed66d48",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS0QYKEAgkGAI4AUIIdGhpbmtpbmcSDDvEcfkg/fDGH+Dh9hoM0R9VYQ8cJhDHMRDmIjDtC7p5tyPAmL3IlO8EKuQ41LL4F7nbcSyRovdbLrFxlJPI5F7XqjWvxN9pQZKq/ogq7gVZgD25Y7wAfmfcDuCFYaCMGjW9/NTa5CDMIPPgxfjV+mta/8a9vAz9rtkD9PJHRNVtA67RXZztQcYUqrb42duY3RLZYKZysUN+WVnrz3DblCfYc5+5+UQupmZvE3O8fBvziC8ZDIywhFz7qCQ64glLsbzV6ZSOklFB+ZG+88YXvFcMoEia98c1FIJDHF9/VFac3POZvDhxJJRekmGMSUiOfHADpjQoHT8/Mc8ta6iof8VG2FmTbIL/H5tS2ryaebQcxQMAeEtShfdvryAKEXCH4nm077MRjuezL+t8yRZRUIK8x4ouNnyqu1cudJ/EVX+9BbC90j8ZSW53k72WiMWwcMCjRY1Q6Pl5U5/J9nE2JE0bDKnbQcO7f2QBs5Jp0XzFord7Y7QCNoDw12GkLTexhv/qdy3X5maoYyvKBP9RV4ESmT8sQ/OWYkHX8XIdExnhVCBurvrxrgImtHFDMjyQ45e/Ur+jeMGxRCMmZdvgwwKgr+chRiI41O1XKvXNQT31gpKd6YZlopWr3PBLw4TNcehFsyRV6/bT5KLyri/avS1A1urbNKTA6TbHeQ8dplXVz0oGQueOp1SypBQbeMoIhiDuwUgdGgmmxdW7+tNhNSMTvY+CQo3kktBCrgVCpqJ3nAQw6zKoUSBl5A+UiG+nfhU1q9cfxXeqsjpod/cbbhnOCljOlKVk7cpRt01VlmEFai39Kaw9PNAMhnMOdW/ludvpAFNkOX0uQpBabd9KieT8AvxIkJZffTlvbp9RvFWYVxbtAU410+9A8ndJnMMM7T1aBcAOxbWiuLz1tEOLTuFKrXIozlVB3PTFVZa4oyCntGei7Cbe3TxqQSBVe+Fmn3uQ8J9xwh/tJ25WVWwe4o8EXrOUeLCw/q0limXAg/tolDv3kmwm2pDD88Ncw0pkBzVjnY0jrZUpB03vF8R8WEDcYY2cZLxpBPYv5unDkulODYSsJbRhPKXw9kdUB2kqOu14en2rO9gjIJ381ZMYAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01HLhYGHMWB28vc5B7wzqEDQ",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Yes"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "write",
+         "text": "john"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "write",
+         "text": "john@"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "write",
+         "text": "john@example"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 245,
+     "cache_read": 8441,
+     "cache_write": 1064
+    },
+    "usd": 0.0059581,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 2556
+   }
+  },
+  {
+   "request": "378b78b10cae7a60bd1fc3fd0da7e8df",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01LeCy63kdQtHB7KNug7RUEr",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "press",
+         "target": "Send my answers"
+        },
+        {
+         "do": "write",
+         "text": "john"
+        },
+        {
+         "do": "press",
+         "target": "Send my answers"
+        },
+        {
+         "do": "write",
+         "text": "john@"
+        },
+        {
+         "do": "press",
+         "target": "Send my answers"
+        },
+        {
+         "do": "write",
+         "text": "john@example"
+        },
+        {
+         "do": "press",
+         "target": "Send my answers"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 170,
+     "cache_read": 9505,
+     "cache_write": 484
+    },
+    "usd": 0.0038645,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 1882
+   }
+  },
+  {
+   "request": "7a9e42da95da4adc6ddde3d5d130e847",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01QUMGKAG5P4mDRk1QgJR6gH",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "write",
+         "text": "john.doe+trip@mail.example.co.uk"
+        },
+        {
+         "do": "press",
+         "target": "Send my answers"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 96,
+     "cache_read": 9989,
+     "cache_write": 525
+    },
+    "usd": 0.0032754,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 1446
+   }
+  },
+  {
+   "request": "724720db45ae46955f3c8f8c42ecaa50",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQShQkKEAgkGAI4AUIIdGhpbmtpbmcSDPPgAQZRfGTXysLuWRoMP6D2d7VpjZ7Dl+xsIjDP5xNxjsT5KtCIj5ebs/WUJMqomIwTG8DuNkNkGnsG89LamRioBHVifP0NjgOgmaYqogjyL87ffryigU/BSgjienhVKNdZ3oLyEtkCrvZlTgBsLYGTtm9tZTUGEqUGjb6tpKFvryWof4JMpv2g83MAz/h1agvOAQ/Vv2pWkyIuyU1rdh0mlN/C3fiCVRdxsAFhk6g0zXqVVZmUAFPI82HIm6pJsLO+7hZxijVQyoN48t0LvASdnD2wk/+cU21+E5FjemcbTGNdazjzUqgkfgQTfYPlKOT2jH7n01xPi7ezi3cWvkKrx5RakJHRm52lMZCaJUj3YaOK8bIB67RuRpC8TThjzy3wUhI4bDNEgEPHRuW7BdrlA6CI/SiMxUBbgCD4TpSNwxgaO/nbsX1vXZelyWW7j2aIt4ODYg+pnJEaA+3tuvupe72Foo/MCxNM2iJsp/mHgKXUE4Ic7LyIht6RwIjd7hOvrYsy+5nIhcrh+WCE7fPaQAmNh6aoDcjr4SoapdHWKhX5VO2WGRtOLqRjfuQytZeZJ8276mlB2VjBbPmimPzFjUlMxphWBSXL8BWQbwlZGewj6eIVmvzLlgfKQxNrOa4UrXJ5Vph8fEepfFc75S4GxZGnmNSkjPeEu1CEsVZg6yYSrhRN5JXjjOAehNIanH05PH0/TR4yKGyMdi050Ryle/7HVvIKNrSNb/6XV2BhKM3EfgQshVGNIG9ORcWdrzjB6631XQ5A6zaiFG6914h5a1RPPpildT3wHjWVnnb6KfmK7BW80XHI6v03dquQyO+QZCb5tJgR88eXOxhVVIs8VJ9Kztl/PYRSn72RGhmQ8rwgpcn4Da28NqcT9y7nz5Yh5cKDKxw3F4HH/FDL/wgfamQDznb/+VmccKX1m9A6SqCuIcUQMYA/RnPMEIqHFW2XDXUygFaiSGWvZV8jHcjQHBd0t0bgpSh7bCd3dUms47wpNN570xFlQOZsGXGiKMutCFtGh1OkUUnnYLP9tiBKQXQnGO7WMAyg9jhJiHF2cVDszBluC8rbW5jb5XE8Kd8rXFftzLFesR0oNVw3Lh7g6+EJawkN6ezzi+hhkHydDdFPpHrkR46qmjExvShmN+nVnrplwe+mXkhvKfc2b0eCY/Kg27OYkWwdJq9Lh90wIcWyoyr0eGD3QOMFyJX6m3HlSE+byWPdFR2ei00WU0me6X7e+OLt4QXWfHLG/mOygfu5hv1LbwvSCJ2u91+oANl303SQYU3Kska0rxS+3lJzuMsnDSu4+YcVsXRpkscVFXiSRDiCbn41yNGBF1sdey8DmWfR3d3Z+sXkAdAtAVSaeDcTwyDWUlG7/51wAQGAFGbmQl0gUg32fXLQLkcs5ZXZXX9EzDed7ImvVpyU9SQ9+TVnk7tyqYIRlRDYnUF+ojJumqK1Y3Yje8mQC++64gwVEkmgGIzmp69jHg5xW6bmkhbnCf1rb3bvYOBe65pUwBgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_013m7PL7bEEyXj7gdmKwyJA4",
+      "name": "open_survey",
+      "input": {
+       "language": "en"
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01Hq8pVhe9Q9FnPhiz9yPP6e",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "Lyon to Barcelona"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "7"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "choose",
+         "target": "8"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "choose",
+         "target": "9"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "choose",
+         "target": "10"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "write",
+         "text": "Sleeping"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Less than 1 hour late"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "None of these"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "No"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 611,
+     "cache_read": 10514,
+     "cache_write": 184
+    },
+    "usd": 0.0076254,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 4413
+   }
+  },
+  {
+   "request": "e720349cca22da08bd0c088e1d5b0904",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS+QgKEAgkGAI4AUIIdGhpbmtpbmcSDKydQ//nCrxzORDAoxoMWJprS8340Adh5knwIjCVKfdJW6AoQFSkEQEXBobmy1uFr7qr3Th+rtqicDKbcbeDjzCGymPuR7R3MXIjqFsqlgjCbaStyavc0Vb3GAJsnvS9PXa9Zk7UCCbjuZO+To515mEOUefHW6lAN0iubQlQChweW5UfpWcY/2fvPbFl2jH/w0vVulBPpjPdMh8BCXNb4AwSgXmzwp3+/2NirlZ+duT50JvPLa5xA9ibuu6/i7rqVigL91vG+tT8tEVf3Qz2tlBgIHHdyLk1D5f5hPCjMaCxRr9Um+GeRIbcdaPLdnwWcPoP4hXz1jfUAtUB5q3OeffXpRWfO8GYKpIP3//1SGR2w7Io+CuoFKaac24BvSze3TMGXhObIWexUTFwuRJB77zgPmBbPFfr30YHeHiWWcDo6kOw8mVuAtfp9BHKOCwlpPPv8tkrWLl/63NOAUb51PN5nea0jWEqPqSwDkc4ShvtDgCf5187ZEoJ2z23VOWd8pzHl+RgjKOmZqEYfKJ+fGo/N2nzBHdOUIPztwFAIEBdY6kXbd74lUMnxXxBNGt+D63LuHhUIcISXPAjUBMOxdoRRFB9Jn5Zha1Sb/7xWhO4VZJSNQg216YuqH184Ofk4vkc5JNfCbXYJYiGzQ4jE0aKZanRDjI6k24ZoGhv11Fjl+9h9Si68A/LdtL+zhjukzspKYqoyTZWedq2QsUhMd083itNJMDqyHaZf071D5fpFI03hqboTKkWWTWOIpLov4/JxWzuf2gK1tveGEtvSp6bSqoG5XH0MFDJTOowT3X9RaNfzHHu3PHndc0dA66M+dUFNDEAX5rVbXbmTc4GF/4SwrGXt7ptg49+jZ83N21NRV8CfPVddK6yxnwo06m8zvHPS5/bDdCFPlidRG99sXVxcqWG8q+RerRcGv9uXVZl1ttXkeEtFVkQg2Crhm7FCe3S3otOr2TDCEOggpsng9CwqCoomXI7vPqRdIcvdjF0EHCkeZqbHAm2r1fUtCPR4mgq9nxYXuQ2djp14Kp8gV58dxP/B3RzyvT6bZc4+C9JxSCmIvjmGmXPZidZFOYyQIWuCAhz2GVr/i6byO6PeBC+M29U8cRgEs6fCB7uuPPpHgbt75Dj4ypkXEmxwE1lgpk+slYnPVo2UjQBNNhyYXB3CNEPbpkONmcZ4Ib0Ygx1iLA8eV4fe1Y1rr2K70UeQap2o2C0xWjPJXnphAW35h8ZzMSYXxwAjUHExNoXTtmaq2iG+MUeydje6fFJOe4Qd9dfDZp+IFL8AKSeAWTieqBES5HTupGqYmzllzeYN56HN9qrTBho6UpBmGp8zWWD9SYnvwi07QaAc4eKITa6x+CT7K0DKzrIM+5Xaly37HkceGNQCzkn/XSF6zabwT3n52bSwRnK5XNM3yBFAXGAbBz9eggJfHdgfApdNwBceNo99xpP8ye+ursmlEgnlM/W4FDEwLHmDI2Rzm7pjGRWGeY72/kVHxgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01S1GHHALuvvXjm2V3xuoEnm",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "The crew"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "choose",
+         "target": "10"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Less than 1 hour late"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "None of these"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "No"
+        },
+        {
+         "do": "press",
+         "target": "Send my answers"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 447,
+     "cache_read": 10698,
+     "cache_write": 1988
+    },
+    "usd": 0.010513799999999998,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 3709
+   }
+  },
+  {
+   "request": "b2f1d8a587de6f088924e471bc79e1b4",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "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"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01PFXSn49Bfwtccc72MZXNeL",
+      "name": "open_survey",
+      "input": {
+       "language": "en"
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01EHiFFdZ9SCjwXPy36zHR3j",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "Paris to Vienna"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "0"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "On time"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "None of these"
+        },
+        {
+         "do": "choose",
+         "target": "Restaurant car"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01QzqfUp4Khg5KQJB6AZMZot",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "None of these"
+        },
+        {
+         "do": "choose",
+         "target": "Bike space"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01HiTMgx5ZXfB4iQ3uWUL1ik",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "None of these"
+        },
+        {
+         "do": "choose",
+         "target": "Luggage service"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_017miuPyRLYDYyqoVSXHmdKd",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "Restaurant car"
+        },
+        {
+         "do": "choose",
+         "target": "Shower"
+        },
+        {
+         "do": "choose",
+         "target": "Bike space"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Dissatisfied"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Neither satisfied nor dissatisfied"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Satisfied"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Very satisfied"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 1118,
+     "cache_read": 12686,
+     "cache_write": 1473
+    },
+    "usd": 0.0161351,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 7379
+   }
+  },
+  {
+   "request": "4818c9252bacb3c70cffafaa32cc4a6c",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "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"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01L3FY9wZ1KcJ3WX3VR1cCow",
+      "name": "open_survey",
+      "input": {
+       "language": "fr"
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01Ak8qdPj3sG8FdQM7iPpEsw",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "press",
+         "target": "Suivant"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 367,
+     "cache_read": 14159,
+     "cache_write": 3317
+    },
+    "usd": 0.0133824,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 3479
+   }
+  },
+  {
+   "request": "bdc023c6ed677767fd6e37e3d761b96d",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01Eq2WNGyaGbNNLyosi7RGzw",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "Bruxelles – Milan"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "choose",
+         "target": "3"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "choose",
+         "target": "1"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 193,
+     "cache_read": 17476,
+     "cache_write": 632
+    },
+    "usd": 0.0052616,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 1922
+   }
+  },
+  {
+   "request": "ae72f81d38cd7f6550f2383f85a5fbe1",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_011r358ZWaceVoDxCqWGjzWU",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "Une heure de retard ou plus"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "choose",
+         "target": "Oui"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 162,
+     "cache_read": 18108,
+     "cache_write": 1112
+    },
+    "usd": 0.0062148,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 1742
+   }
+  },
+  {
+   "request": "fcf09d78b3211043cc5777351e953bca",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS+wYKEAgkGAI4AUIIdGhpbmtpbmcSDNr/fzKEZq8Zog+hbhoMezg/4RuTR+jwU17qIjCALW5h8VgH4miHtlUQky6tJRnj1pT4WXvtZCaxyw0kw/Pbrsm1clG9KRuIz+gLTDIqmAbPteUDGU2Sg1BlK0nxHEezwp0QyTVK70S4R9v0C/yTnK27uf81J8C1d9Dm/3T5XHk5F2QoCnlMJFub5749ZUlmYoS0a486kcLeIcs6mzOkKW5OvBM/t4q2utiqbxWORadrNIl3uRw2lMX0Kldxfxnk1+ljDsu3YbWFsUS75Y42UpfE+dm1QEC0XvCRgZcTDzl+gcKpj/zUSSZsZxsxlgh8afgcc1dVkNXkVDQOHsD3F6XsbEcm4Wzs1hid2YkVz5uDCLpFZOdKPAe20+LGsrBKts89kRVmjuovl0dvIWhq7HifZbTYt9weXT134bFrCEyEoZNivIbvQ60u93AqEDpYBjj49xR9hjQAsASXOc1E2MFRb5aAr/BqqTli7NfsAW2D24SXMwGLsC959mc89n1Lde0QZsAt8Y6gqb1D6sGAcI9i+G58Sx/TdUNqqw8E8Xt2fnXxTM899q3MdapoJNovAXKVqDGRBzUToFM2RsEHiIuIXM3oQWv/J0ijhmfkBBzkkgiO45pICoeOw+jPBPL1+JNkYL0t/7wWOngJRckibQ+CdwQ1v3ck1XE0t5J4Rhz133eLqVLdnTcsw0kWSLE0WvY0Vut0WFiEAY37aETKW+eI0CbE/GCA7nwbsU+4NPMsDUmYr6Fhh8VK8HlIJ3r8sy9NWiJAAi9DIBXHF14OQ1CRdtQHhVlIDyQwz93+r+MF5Q/EmoKu+AXqapfbapb1RSGvDSnWty/OdmmJ/Btpf/GzeXUxoPqAk9vid1gd8AU4EaUiy5IuwRWIUY+X9pHYMAfJwScJJy6CJq4G9sFUa1I51QLiMAJ257VnPhACfYG1cRASFRWxYq2ANX5pCem9IMAX5slu7v8GdEc5SHdcAfuoaJAcocb4KDG6ml81+01FLbxeTyvWAf5Db6G5chMO90jJBeX5Q2JOpvDlVJ4z/2lOkpx74j1oFV/oT4ifC1g1ggrWlg4zNUoyLQ9+r02w6c2qmUfsEEe/5sECuFGVGebo+87Qb3f1jbM6BQqSZ6k6PHekjhExqxT3Qc8Rytx7F3jJ1I7/AM0YAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01MCPRTd3iebb7wXEYbQyUGc",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "Voiture-restaurant"
+        },
+        {
+         "do": "choose",
+         "target": "Douche"
+        },
+        {
+         "do": "choose",
+         "target": "Emplacement vélo"
+        },
+        {
+         "do": "choose",
+         "target": "Service bagages"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "choose",
+         "target": "Satisfait"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 235,
+     "cache_read": 19220,
+     "cache_write": 690
+    },
+    "usd": 0.006001,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 2071
+   }
+  },
+  {
+   "request": "b7184960101668411d08d569022e1178",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_017iYBk4DoKsWgE4kHK48NE4",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "Insatisfait"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "choose",
+         "target": "Insatisfait"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "choose",
+         "target": "Insatisfait"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "choose",
+         "target": "Oui"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 217,
+     "cache_read": 19910,
+     "cache_write": 721
+    },
+    "usd": 0.0059675,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 2063
+   }
+  },
+  {
+   "request": "5fd46cddf6d04e3766ec3add2964abd9",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_013bAFL7ke2nw2j9H71ANKYz",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "press",
+         "target": "Envoyer mes réponses"
+        },
+        {
+         "do": "write",
+         "text": "jean@@exemple"
+        },
+        {
+         "do": "press",
+         "target": "Envoyer mes réponses"
+        },
+        {
+         "do": "write",
+         "text": "jean dupont@exemple.fr"
+        },
+        {
+         "do": "press",
+         "target": "Envoyer mes réponses"
+        },
+        {
+         "do": "press",
+         "target": "Retour"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "write",
+         "text": "jean@exemple.fr"
+        },
+        {
+         "do": "press",
+         "target": "Envoyer mes réponses"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 271,
+     "cache_read": 20631,
+     "cache_write": 800
+    },
+    "usd": 0.0067771,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 2261
+   }
+  },
+  {
+   "request": "dc57bdeb3286b7972d145cddbdc17ded",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS2wkKEAgkGAI4AUIIdGhpbmtpbmcSDCCkGtp9UyByqd/vVhoMA7Wi86laQhhM8XFXIjC054S43QDxcvao02em8aQiMt2AGAISrONyrgq37jjzlBjer1bktd63h5Wl1B05Jggq+AilH+6rUo4UcMfk2zTM5eAEJ4MiKmetcU3ABkx9x+iWbDzWqkTCr3gPulg0Cjg20cpYRoFiU8S0oUDm4WxpOih7sUJRhXPr+ZIimc8Cga2ZJO/yUD233llV1iVTmy4n6LdxxzG2LgQQuaeS2uRsMbo4TA1MsLlknQtN8TTgE6Hy9Fw2rcjyGK9WbGFUNdA/QSsI6CWXNa+F8V4IsSS5wVY26+U4qrF760e5JUy+YCCzySffY16omONXRddCyLuIp4gW6Ha020E+i060PpqEB1ydeCYYzxEcjwgvlR0zwEbGzxF+dVy/f78yu54oW/3aaiAS8Qjf4LG3nb7bsgt4W90hSdSrdUd2MQfw26eCcoUo7Ce5Vm1lHXP909Mr1DGsAueeFSKrkVeBj2qia5RiFGdhAWbWSgVYQpAb5zPzaYamZ3DZj40bj0Nhr6wej9yCembVvXZSz1hYc1Iit2a82ymI25W2XLZcrajIhecHzeyg4x8alNCmMsVGcBAa9QaScmhu3+XII5FaLZ+bjmeJmy65HMoyYA7/7d8YhNMJXuEyYwxaqU/aaBLWqEv5v9VJ6KavwJ+Y0lzoAPtVWpnzLD0MkRQWzdHpkTU3LSOoibMVMQE+19x92bt4ekADJTl+yrsoOIWhox30gqscECH9fc3zUQlZ/d8ojD0nawP7XwD3uG3Hws+rnjGYNLcrizJMTs8JEkbjYJ/7NMVOSOdWBAGY03oKMgNzACx9MKpsCS0cRkQRF/CCgM+2CokNbxO2JlrzKkwVpMXuLNMm1b0TFqjfaOm+cM7XEtrUpYnwEZpLnsMl2+56aX/9N2pf1lB8vm0ZmyZUeym4yr/tKP8C6LFPlJqAKEy1k8Iu4G5q2Tops0YxrS1ZK1CjFEgqmyWS9c9EeA/m/JJAGmL9yuYOL/lRrnhNmZPT7qYl4OVv11vNJ+IKpLy9jfNmNsHflMYMje9Ov9HL+dAO83TRcU7WTRHPYn1KIU2qepr8IfUtpg2X1rvzPduh8hh+m0YUIFf1MJsXqpOmfAr7ckNSTag4S+7c/jQBZawrltGyLibjIIXu/qY+Te2Ax+sgt2Z5ZP2MjVWP7RgauoQkPxrO/3nhFNE3nVHPE5VTtxSa2YnAESs8VDU1A9ia+EFH0Lnio1m8AgVPotB43XnAiFPJ/8i8Sx+cScPczjDvhc5r/I5gJBGtqK7RSldXdyknT04XMX5A9036kuuDnp7Zr5Fzvv61TdZzhXz5K+HYpHUjcnfOIapaztnUU+/tN608JoBuqtptoCqHJF8jgUba5KjeJJHj6Utv2XFCa64/CiZ6QQl9Dd+vaKutFrWGhzyGgBn8+af3ZVc+/EAjhoPH/U/49bDEzsiNMVtwDubGFig44VTgOzfl1srhyDtkoCEloKHEDfSBE61D0OcPDRduo4rR/7YWdkGEtNXK9182rYhnqVcQjYK3GPgMuYjdbf8pDNociP+TaohzezA6mBHzy88hylTbM2y/5u/X5ARwW6SVm1V1epxNxxcB25ao4sUIGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_018LqZj6i99MSjHHXTmcrHUT",
+      "name": "open_survey",
+      "input": {
+       "language": "fr"
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_015ntFtC8Ca1puwowqHJFSX6",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "Lyon – Barcelone"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "choose",
+         "target": "9"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        },
+        {
+         "do": "press",
+         "target": "Suivant"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 359,
+     "cache_read": 21431,
+     "cache_write": 966
+    },
+    "usd": 0.0081521,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 3030
+   }
+  },
+  {
+   "request": "343eb34c940a38720fdce95a4604f5db",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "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"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01WDrpYc5LqcDqkFEMn9ZiJC",
+      "name": "open_survey",
+      "input": {
+       "language": "en"
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_018L5YoyXFFZfBWJcwAvNVm6",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "Lyon to Barcelona"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "8"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "1 hour late or more"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "I do not remember"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "choose",
+         "target": "Less than 1 hour late"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Luggage service"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Very dissatisfied"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "press",
+         "target": "Back"
+        },
+        {
+         "do": "choose",
+         "target": "Luggage service"
+        },
+        {
+         "do": "choose",
+         "target": "Shower"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Very satisfied"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 1036,
+     "cache_read": 22397,
+     "cache_write": 971
+    },
+    "usd": 0.015031200000000002,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 7960
+   }
+  },
+  {
+   "request": "17ce029456c6fa580d2ecc20f5cbd579",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSyAsKEAgkGAI4AUIIdGhpbmtpbmcSDIGyYOTpdAoUvR50MhoMf81xp+3nqHWYMi/BIjBMASMG5xTtNZHfNt+wbXzX946tLX0VE2zfrNKvu79+ycTOAUP3LhvvvvFelFJg5X0q5QpDOmAIFs9L/hcyMx00LqWANqJQYlHNIphD7JdYz1Jib+AdCOA2WE9PD+2WAQRd2jS1FHGzCnUlLcfTY2IV5RFknw+p6B1Isi0smiOt7JeCqxCu5+Hv0s4rJzaMjGuLMXdaF3gVUxZcTPuQW5/nX0ULx11S1Wk/GqxH76fH1YMJrzEmA35syZPrLHSvwl76vX9HJ6Qt5YT/lGb8qBAUJNcY4f6+WESqLasd3g2JC/1q83SxsBzEBL4R+KLCOGJzJoqatxbr3oCYY4sTvd4XNT9fxPflfm0Oc/al46lqu1q3/YLNlJmCi76JIvhWeTtRgU2NIH83YEpraXUm2mPFihcVQSd1UJJ0pOSqmSlsJ2ZVLcZPK1FNHJg4LcgDA1H8J1/SgM2ZIZE6sEjMHEVnv322p72vtw1Ymomu1QUJej+jHeNpFyZaH9xQr9ROvGf8fYEamHoht0qsg8ng/lHupTXL30bG5KYl1OfELAMaCItSKq3HuNxZkHvrFum0kH8CCWhMIP9rk4OS3esUpId19Zg/gF54TCvfobIAXPiqlsVAEnTDdWRhOw58VS5plyFo5u4/9x4543mzR9f/8KtuNV8xaVBL2pZZqrFp5VIApzpHQ8697SSSPwxI1cCwYMxuoTt9/kTZRu/Tk9VzYPiMY8NiF/QjXh0GOOpSPw0ke/C69lbfbinCeIStjf8PBnOZ8O8II2NlWE1SY4yWIFJba8uIHg64ZThN/rc3zpn3ePEL21h9U1gG5TT9EB/+XR7EJHmzWyZgfxVOdgBOEoSKQREeIdPkfyh7Q13f6xmW4Aqmu+NxHgBbDH+Z0DdEOi2wIdwOjYPkHzrobfLItD+KgHebGr3+P0iO2SF3ylfIGTMnSFqsMLO3kxfByf61P9fQWwqTY/iPk63CMWaMbmSjFVGVyEHn0uT7192zRvlaFEua27PJ6H/t/SwwPR62kw2tgnH/8ImjprGIYxTbTYGRoPR4GnrSw63uatLbWI+EOyQGC+DjCgy188THM2dmkfTOeTtksetuGbwGia/qiPx43I/B9YBl24crTpHQajCJy7xjCv1+tfJlkZABF/9ezOHc1MB8m7JhZMDyXl1CSQKMkKqWrdPofVgvGBC2ROBSNlFobEIBCLzU+QCsqP42SPjmrrsWXtQ1I9XBkpQhE6x2xM4/0Bfj3M6lgAWEnAd+RMgVNhbZLNZ4DPP84bPOZ3M9+XBvfQssLWui6NaE3e8+aOUWjXjlRTn6PhVvCniGZzka6vNOZBgNkuug8FxagrBo5aBnxNXTIgZhehVRXdbj/EyHialJgoH7DxWuOSopJbzJhvzOLc3SZfElBddDBovXsE5TIt9j/kbq3yPEuDLSQfmbeGpu9hI+/WkvF17xN6ua2kH5qADCFZdK7zcuNWHh2P1+w83Sgx6Kcf7ZhtAQgwigcy3Y6Sw7S4jkttSZjW+ylvEiOA9FnuGzjjeBExxQ+07L4MYvWI0giHTY+hlmH8YUdsqWrRTL1Gg28DOCcY43lRHFLThNK9WulBbo0jt4V5MM+cTVz9NnOFcQ3B276MbdLocfE3SR3HRmA1RfVXY8JzPtDr31m317BtUVyWW7suwLgxePpNlNqyZWWf7bkLcaqxsh1rdGDID2ZR4+b34cJ5nPHWAZ6h5oZgD8IDr0SpGl02ykqe6csoxKo6ftNFDEhegxrkBPCKs9ziSJzFc72B1G9bjCobQ60V7EvVJPZZlMs7T/I7RmTpjuS+kvXM5glVO0SGPyjxOuQyqjhWz2p8iq+oxmeLN+pW7YwgAx3oM6krM82loTYFxBmWyAbVl9YMbdaD4mgxWIdMY63IbhJI3mNwCzGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01H9uX95mfaXsR7uFdWUhRzi",
+      "name": "report_bug",
+      "input": {
+       "page": 3,
+       "requirement": "R3",
+       "title": "Recommendation question and thank-you page always name Paris to Vienna, even when Brussels to Milan or Lyon to Barcelona was chosen (English and French).",
+       "expectation": {
+        "page_should": "not_show",
+        "text": "How likely are you to recommend the Paris to Vienna night train to a friend?"
+       },
+       "replaces": 1
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_015X4AdiAiwa2ede8gc9EeyC",
+      "name": "finish",
+      "input": {
+       "summary": "I tested the English and French surveys across the routes, score branches, delay and service branches, validation, Back and progress. I found one bug (R3): the recommendation question and the thank-you page name Paris to Vienna even when Brussels to Milan or Lyon to Barcelona was chosen, in both languages. I found no other break of the requirements."
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 631,
+     "cache_read": 23368,
+     "cache_write": 2502
+    },
+    "usd": 0.014905799999999999,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 5015
+   }
+  },
+  {
+   "request": "de16f087e4bf77b98464ee6d3dae104c",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01QurdeXLLwjcBp54vXZfW1Y",
+      "name": "open_survey",
+      "input": {
+       "language": "en"
+      },
+      "caller": {
+       "type": "direct"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01N7e5W1vhWkhm2M96gcQYoH",
+      "name": "play",
+      "input": {
+       "steps": [
+        {
+         "do": "choose",
+         "target": "Paris to Vienna"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "8"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "On time"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Shower"
+        },
+        {
+         "do": "choose",
+         "target": "Bike space"
+        },
+        {
+         "do": "choose",
+         "target": "Luggage service"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Satisfied"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "choose",
+         "target": "Satisfied"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        },
+        {
+         "do": "press",
+         "target": "Next"
+        }
+       ]
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 388,
+     "cache_read": 25870,
+     "cache_write": 889
+    },
+    "usd": 0.0086935,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 2671
+   }
+  },
+  {
+   "request": "16181122d919a52aee554284b60378b9",
+   "reply": {
+    "stop_reason": "tool_use",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01XW3Rp5LrnbWX3oLrEwwKAT",
+      "name": "finish",
+      "input": {
+       "summary": "I tested the English and French surveys across all three routes, the score, delay and service branches, required answers, email validation, Back and progress. I found one bug (R3): the recommendation question and the thank-you page name Paris to Vienna even when Brussels to Milan or Lyon to Barcelona was chosen, in both languages. I found no other break of the requirements."
+      },
+      "caller": {
+       "type": "direct"
+      }
+     }
+    ],
+    "usage": {
+     "input": 2,
+     "output": 159,
+     "cache_read": 26759,
+     "cache_write": 1647
+    },
+    "usd": 0.0083874,
+    "served_by": "claude-sonnet-5-6",
+    "latency_ms": 1790
+   }
+  }
+ ]
+}

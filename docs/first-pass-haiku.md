@@ -1,4 +1,4 @@
-<!-- First recorded pass, before the agent was corrected. Replay it from the commit that added this file. -->
+> First recorded pass, before the agent was corrected. It can be replayed from the commit that added this file. In the first two passes, all four satisfaction questions of the bike space survey were reversed by mistake, not only the one about the bike space. This was repaired before the final pass.
 
 # claude-haiku-5-5, effort medium: at least one threshold missed
 

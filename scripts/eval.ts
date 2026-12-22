@@ -4,6 +4,7 @@
 //   node scripts/eval.ts --record --max-usd 2                 records with the real model (needs `ant auth login` or ANTHROPIC_API_KEY).
 //                                                             The limit covers the whole command. Claude Sonnet 5.6 needs more than 2.
 //   Options: --model claude-haiku-5-5   --effort low|medium|high   --only id,id   --missing (record what has no recording)
+//            --resume (go on with runs cut by the limit: what was paid for is not paid again)   --at-once 8 (surveys in parallel)
 //            --strict (exit 1 when a threshold is missed)   --held-out (the control set instead of the 23 surveys)
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -24,6 +25,8 @@ const { values: args } = parseArgs({
     effort: { type: "string", default: "medium" },
     record: { type: "boolean", default: false },
     missing: { type: "boolean", default: false },
+    resume: { type: "boolean", default: false },
+    "at-once": { type: "string", default: "8" },
     only: { type: "string" },
     "max-usd": { type: "string" },
     strict: { type: "boolean", default: false },
@@ -31,7 +34,6 @@ const { values: args } = parseArgs({
   },
 });
 const DIR = "recordings";
-const AT_ONCE = 8;
 const effort = args.effort as Effort;
 if (!["low", "medium", "high"].includes(effort)) throw new Error(`Unknown effort ${effort}`);
 if (args.record && !(Number(args["max-usd"]) > 0)) throw new Error("A recorded run costs money: give its limit with --max-usd.");
@@ -47,7 +49,7 @@ const failures: string[] = [];
 
 async function runOne(scenario: Scenario) {
   const isLive = args.record && !(args.missing && existsSync(recordingPath(DIR, args.model, scenario.id)));
-  const model = isLive ? recorded(live(args.model, effort, budget), DIR, scenario.id, now) : replayed(DIR, args.model, scenario.id);
+  const model = isLive ? recorded(live(args.model, effort, budget), DIR, scenario.id, now, args.resume) : replayed(DIR, args.model, scenario.id);
   effortUsed = model.effort;
   const site = surveySite(browser, html, scenario.id);
   const run = await testSurvey(site.open, model);
@@ -60,7 +62,7 @@ async function runOne(scenario: Scenario) {
 
 const queue = [...scenarios];
 await Promise.all(
-  Array.from({ length: AT_ONCE }, async () => {
+  Array.from({ length: Number(args["at-once"]) }, async () => {
     for (let s = queue.shift(); s; s = queue.shift()) {
       try {
         await runOne(s);

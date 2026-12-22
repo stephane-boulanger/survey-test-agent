@@ -9,15 +9,19 @@
  ],
  "report": {
   "requirement": "R1",
-  "title": "French services question leaves the \"None of these\" answer in English",
+  "title": "French services question shows the last answer in English (\"None of these\")",
   "found": "The page shows \"None of these\".",
-  "page": 91,
+  "page": 86,
   "test": {
    "lang": "fr",
    "steps": [
     {
+     "do": "press",
+     "target": "Suivant"
+    },
+    {
      "do": "choose",
-     "target": "Lyon – Barcelone"
+     "target": "Bruxelles – Milan"
     },
     {
      "do": "press",
@@ -25,7 +29,7 @@
     },
     {
      "do": "choose",
-     "target": "9"
+     "target": "3"
     },
     {
      "do": "press",
@@ -34,10 +38,6 @@
     {
      "do": "press",
      "target": "Suivant"
-    },
-    {
-     "do": "choose",
-     "target": "L’équipage"
     },
     {
      "do": "press",
@@ -52,8 +52,12 @@
      "target": "Suivant"
     },
     {
+     "do": "press",
+     "target": "Suivant"
+    },
+    {
      "do": "choose",
-     "target": "Oui"
+     "target": "Non"
     },
     {
      "do": "press",
@@ -67,16 +71,20 @@
   },
   "used": [
    {
-    "role": "radio",
-    "name": "Lyon – Barcelone"
-   },
-   {
     "role": "button",
     "name": "Suivant"
    },
    {
     "role": "radio",
-    "name": "9"
+    "name": "Bruxelles – Milan"
+   },
+   {
+    "role": "button",
+    "name": "Suivant"
+   },
+   {
+    "role": "radio",
+    "name": "3"
    },
    {
     "role": "button",
@@ -85,10 +93,6 @@
    {
     "role": "button",
     "name": "Suivant"
-   },
-   {
-    "role": "checkbox",
-    "name": "L’équipage"
    },
    {
     "role": "button",
@@ -103,8 +107,12 @@
     "name": "Suivant"
    },
    {
+    "role": "button",
+    "name": "Suivant"
+   },
+   {
     "role": "radio",
-    "name": "Oui"
+    "name": "Non"
    },
    {
     "role": "button",
@@ -113,7 +121,7 @@
   ]
  },
  "otherReports": [],
- "pages": 148,
+ "pages": 137,
  "log": [
   {
    "kind": "open",
@@ -121,107 +129,15 @@
   },
   {
    "kind": "play",
-   "text": "Next"
+   "text": "Next → Brussels to Milan → Next → Next → 6 → Next"
   },
   {
    "kind": "play",
-   "text": "Brussels to Milan → Next"
+   "text": "“AAAAAAAAAABBBBBBBBBBCCCCCCCCCC…”"
   },
   {
    "kind": "play",
-   "text": "7 → Next"
-  },
-  {
-   "kind": "play",
-   "text": "1 hour late or more → Next"
-  },
-  {
-   "kind": "play",
-   "text": "No → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Shower → Restaurant car → None of these → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Back"
-  },
-  {
-   "kind": "play",
-   "text": "Next → No → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Send my answers"
-  },
-  {
-   "kind": "open",
-   "text": "Opened the English survey"
-  },
-  {
-   "kind": "play",
-   "text": "Paris to Vienna → Next → 9 → Next"
-  },
-  {
-   "kind": "play",
-   "text": "The crew → Next → On time → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Luggage service → Bike space → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Satisfied → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Very satisfied → Next → Yes → Next"
-  },
-  {
-   "kind": "play",
-   "text": "“not-an-email” → Send my answers"
-  },
-  {
-   "kind": "play",
-   "text": "“tester@example.com” → Send my answers"
-  },
-  {
-   "kind": "open",
-   "text": "Opened the English survey"
-  },
-  {
-   "kind": "play",
-   "text": "Lyon to Barcelona → Next → 6 → Next"
-  },
-  {
-   "kind": "play",
-   "text": "“aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…” → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Less than 1 hour late → Next → Restaurant car → Shower → Bike space → Luggage service → Next → Very dissatisfied → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Dissatisfied → Next → Neither satisfied nor dissatisfied → Next → Satisfied → Next → No → Next"
-  },
-  {
-   "kind": "play",
-   "text": "Back → Back"
-  },
-  {
-   "kind": "play",
-   "text": "Next → Next → No → Send my answers"
-  },
-  {
-   "kind": "open",
-   "text": "Opened the English survey"
-  },
-  {
-   "kind": "play",
-   "text": "Brussels to Milan → Next → 0 → Next → Next"
+   "text": "“AAAAAAAAAABBBBBBBBBBCCCCCCCCCC…” → Next → Back → Back → Next → Next"
   },
   {
    "kind": "play",
@@ -229,47 +145,47 @@
   },
   {
    "kind": "play",
-   "text": "I do not remember → Next → Next"
+   "text": "No → Next → Next → Restaurant car → None of these"
   },
   {
    "kind": "play",
-   "text": "Bike space → None of these → Next"
+   "text": "Luggage service"
   },
   {
    "kind": "play",
-   "text": "Back"
+   "text": "Shower → Restaurant car → Next → Next → Satisfied → Next"
   },
   {
    "kind": "play",
-   "text": "Bike space"
+   "text": "Very dissatisfied → Next → Very satisfied → Next → Next"
   },
   {
    "kind": "play",
-   "text": "Next → Dissatisfied → Next → Yes → Next → Send my answers"
+   "text": "Yes → Next → Next → “john” → Next → “john@example” → Next"
   },
   {
    "kind": "play",
-   "text": "“tester@example” → Send my answers"
+   "text": "Send my answers → “john” → Send my answers → “john@example” → Send my answers"
   },
   {
    "kind": "play",
-   "text": "“te st@example.com” → Send my answers"
+   "text": "“jo hn@example.com” → Send my answers → “john@example.com” → Back → Back → Back → Back → Back → Back → Back → Back"
   },
   {
    "kind": "play",
-   "text": "“tester@example.com” → Send my answers"
-  },
-  {
-   "kind": "open",
-   "text": "Opened the English survey"
+   "text": "Back → Back → Lyon to Barcelona → Next → 9 → Next → Next → “The bed” → Next → Less than 1 hour late → Next → Restaurant car → Shower → Luggage service → Bike space → Next"
   },
   {
    "kind": "play",
-   "text": "Lyon to Barcelona → Next → 8 → Next"
+   "text": "The bed → The crew → Next → Less than 1 hour late → Next → Bike space → Next"
   },
   {
    "kind": "play",
-   "text": "1 hour late or more → Next → Yes → Next → Restaurant car → Luggage service → Next → Very satisfied → Next → Very dissatisfied → Next → No → Next"
+   "text": "Next → Next → Next → Dissatisfied → Next → Next"
+  },
+  {
+   "kind": "play",
+   "text": "No → Next"
   },
   {
    "kind": "play",
@@ -281,15 +197,11 @@
   },
   {
    "kind": "play",
-   "text": "Paris to Vienna → Next → 10 → Next → Next → Breakfast → Next → Less than 1 hour late → Next → Shower → Next → Satisfied → Next → Yes → Next → Send my answers"
-  },
-  {
-   "kind": "open",
-   "text": "Opened the English survey"
+   "text": "Paris to Vienna → Next → 7 → Next → Back → 8 → Next → Back → 0 → Next → Next → Back → Back → 10 → Next → The quiet → Next → Back → Next → On time → Next → Shower → None of these → Bike space → None of these"
   },
   {
    "kind": "play",
-   "text": "Paris to Vienna → Next → 3 → Next → “bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb…” → Next"
+   "text": "Restaurant car → None of these → Shower → None of these → Next → Back → Bike space → Next → Neither satisfied nor dissatisfied → Next → Yes → Next → “a.b+c@mail.example.co.uk” → Send my answers"
   },
   {
    "kind": "open",
@@ -297,95 +209,75 @@
   },
   {
    "kind": "play",
-   "text": "Next"
+   "text": "Suivant"
   },
   {
    "kind": "play",
-   "text": "Lyon – Barcelone → Suivant → 9 → Suivant → Suivant → The crew"
+   "text": "Bruxelles – Milan → Suivant → 3 → Suivant"
   },
   {
    "kind": "play",
-   "text": "L’équipage → Suivant → 1 heure de retard ou plus → Suivant"
+   "text": "Suivant → Suivant → 1 heure de retard ou plus → Suivant"
   },
   {
    "kind": "play",
-   "text": "Une heure de retard ou plus → Suivant → Oui → Suivant → Bike space"
-  },
-  {
-   "kind": "play",
-   "text": "Emplacement vélo → Voiture-restaurant → Suivant → Très insatisfait"
-  },
-  {
-   "kind": "play",
-   "text": "Suivant → Ni satisfait ni insatisfait → Suivant → Non → Suivant → “pas une adresse” → Envoyer mes réponses"
-  },
-  {
-   "kind": "play",
-   "text": "Envoyer mes réponses"
-  },
-  {
-   "kind": "open",
-   "text": "Opened the French survey"
-  },
-  {
-   "kind": "play",
-   "text": "Paris – Vienne → Suivant → 4 → Suivant → “Le wifi” → Suivant → Moins d’une heure de retard → Suivant → None of these → Suivant"
-  },
-  {
-   "kind": "play",
-   "text": "Oui → Suivant → “pas-un-mail” → Envoyer mes réponses"
-  },
-  {
-   "kind": "play",
-   "text": "“voyageur@exemple.fr” → Envoyer mes réponses"
-  },
-  {
-   "kind": "open",
-   "text": "Opened the French survey"
-  },
-  {
-   "kind": "play",
-   "text": "Bruxelles – Milan → Suivant → 7 → Suivant → 1 heure de retard ou plus → Suivant"
-  },
-  {
-   "kind": "play",
-   "text": "Une heure de retard ou plus → Suivant → Non → Suivant → Douche → Service bagages → Suivant → Satisfait → Suivant → Très satisfait → Suivant → Retour → Retour"
+   "text": "Une heure de retard ou plus → Suivant → Suivant → Non → Suivant → Suivant"
   },
   {
    "kind": "report",
-   "text": "Reported R1: French services question leaves the \"None of these\" answer in English"
+   "text": "Reported R1: French services question shows the last answer in English (\"None of these\")."
   },
   {
-   "kind": "reminder",
-   "text": "Code listed 6 things not tried yet"
+   "kind": "play",
+   "text": "Douche → None of these → Voiture-restaurant → Douche → Emplacement vélo → Service bagages → Suivant"
+  },
+  {
+   "kind": "play",
+   "text": "Satisfait → Suivant → Insatisfait → Suivant → Satisfait → Suivant → Satisfait → Suivant → Suivant → Oui → Suivant → Envoyer mes réponses → “jean@” → Envoyer mes réponses"
+  },
+  {
+   "kind": "play",
+   "text": "“jean@exemple.fr” → Envoyer mes réponses"
   },
   {
    "kind": "open",
-   "text": "Opened the English survey"
+   "text": "Opened the French survey"
   },
   {
    "kind": "play",
-   "text": "Paris to Vienna → Next → Next → 5 → Next → Next → Next → On time → Next → Restaurant car → Shower → Next → Next"
+   "text": "Lyon – Barcelone → Suivant → 9 → Suivant → Suivant"
   },
   {
    "kind": "play",
-   "text": "Satisfied → Next → Next → Very satisfied → Next → Next"
-  },
-  {
-   "kind": "reminder",
-   "text": "Code listed 2 things not tried yet"
+   "text": "Retour → 7 → Suivant → À l’heure → Suivant → None of these → Voiture-restaurant"
   },
   {
    "kind": "play",
-   "text": "Back → Back → Back → Back → Back → Back → Back"
+   "text": "None of these → Douche"
+  },
+  {
+   "kind": "play",
+   "text": "Suivant → Suivant → Retour → Douche → Service bagages → None of these"
+  },
+  {
+   "kind": "play",
+   "text": "Service bagages → Suivant → Suivant → Très satisfait → Suivant → Non → Envoyer mes réponses"
   },
   {
    "kind": "open",
-   "text": "Opened the English survey"
+   "text": "Opened the French survey"
   },
   {
    "kind": "play",
-   "text": "Lyon to Barcelona → Next → 9 → Next → Breakfast → Next → On time → Next → Bike space → Luggage service → Next → Satisfied → Next → Next → Dissatisfied → Next → Next"
+   "text": "Paris – Vienne → Suivant → 10 → Suivant → Le lit → Le lit → Suivant → Le petit-déjeuner → Suivant → Moins d’une heure de retard → Suivant → Emplacement vélo → Emplacement vélo → Suivant → None of these → Suivant → Oui → Suivant → “@exemple.fr” → Envoyer mes réponses → “jean@.fr” → Envoyer mes réponses"
+  },
+  {
+   "kind": "open",
+   "text": "Opened the French survey"
+  },
+  {
+   "kind": "play",
+   "text": "Paris – Vienne → Suivant → 6 → Suivant → “été très déçu, à côté. été trè…” → Suivant → Retour → Suivant → À l’heure → Suivant → Voiture-restaurant → Douche → Emplacement vélo → Service bagages → Suivant → Satisfait → Suivant → Retour → Retour → Voiture-restaurant → Suivant"
   },
   {
    "kind": "finish",

@@ -12,8 +12,8 @@ import type { Recording } from "../src/tester/model.ts";
 
 /** The order of the game: mixed, so that a number gives nothing away. */
 const ORDER = [
-  "informed-too-early", "shower-not-rated", "bike-scale-reversed", "clean", "route-always-first", "email-unchecked", "eight-asked", "french-leftover",
-  "hostile-note", "back-forgets", "menus", "none-with-others", "comment-cut", "route-placeholder", "progress-drops", "six-not-asked",
+  "comment-cut", "shower-not-rated", "bike-scale-reversed", "clean", "route-always-first", "email-unchecked", "eight-asked", "french-leftover",
+  "hostile-note", "back-forgets", "menus", "none-with-others", "informed-too-early", "route-placeholder", "progress-drops", "six-not-asked",
   "french-meaning", "two-columns", "scale-ends-swapped", "arrival-skippable", "route-missing", "other-messages", "optional-blocks",
 ];
 const OUT = "public/data";

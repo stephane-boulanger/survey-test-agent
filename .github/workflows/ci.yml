@@ -23,7 +23,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       # Replays the recorded model against the real browser: no key, no cost. Fails when a written threshold is missed.
-      - run: npm run eval -- --strict
+      - run: npm run eval:all
       # The page's data must be what the recordings give.
       - run: npm run data && git diff --exit-code public/data
       - run: npm test

@@ -26,6 +26,26 @@ test("a recording replays the same requests, and refuses any other", async () =>
   expect(() => replayed(dir, "claude-haiku-5-5", "menus")).toThrow("No recording");
 });
 
+test("a run cut half way goes on without paying twice", async () => {
+  const dir = folder();
+  await recorded(scripted(["one", "two"]), dir, "clean", "2026-12-22T00:00:00Z").call(params("a"));
+
+  const model = scripted(["two"]);
+  const again = recorded(model, dir, "clean", "2026-12-22T01:00:00Z", true);
+  expect((await again.call(params("a"))).content[0]).toMatchObject({ text: "one" });
+  expect(model.seen).toHaveLength(0);
+  expect((await again.call(params("b"))).content[0]).toMatchObject({ text: "two" });
+  expect(model.seen).toHaveLength(1);
+  again.done();
+  const replay = replayed(dir, "claude-haiku-5-5", "clean");
+  await replay.call(params("a"));
+  await replay.call(params("b"));
+  expect(() => replay.done()).not.toThrow();
+
+  await recorded(scripted(["one"]), dir, "menus", "2026-12-22T00:00:00Z").call(params("a"));
+  await expect(recorded(scripted(["x"]), dir, "menus", "2026-12-22T00:00:00Z", true).call(params("changed"))).rejects.toThrow("without --resume");
+});
+
 test("a call that could go over the budget is refused before it is sent", () => {
   const budget = new Budget(0.001);
   const settle = budget.hold("claude-haiku-5-5", params("short"));

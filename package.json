@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval": "node scripts/eval.ts",
-    "data": "node scripts/site-data.ts claude-haiku-5-5"
+    "eval:all": "node scripts/eval.ts --strict --model claude-sonnet-5-6 && node scripts/eval.ts --strict --model claude-haiku-5-5 && node scripts/eval.ts --held-out --model claude-sonnet-5-6 && node scripts/eval.ts --held-out --model claude-haiku-5-5",
+    "data": "node scripts/site-data.ts claude-sonnet-5-6 claude-haiku-5-5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
