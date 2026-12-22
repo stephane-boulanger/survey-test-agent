@@ -13,6 +13,7 @@ export function useSurvey() {
   afterAll(() => browser.close());
   return {
     site: (scenarioId: string) => surveySite(browser, html, scenarioId),
+    repaired: (scenarioId: string) => surveySite(browser, html, scenarioId, true),
     get browser() {
       return browser;
     },

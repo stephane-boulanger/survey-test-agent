@@ -7,9 +7,10 @@ const WORDS = {
   next: { en: "Next", fr: "Suivant" },
   back: { en: "Back", fr: "Retour" },
   send: { en: "Send my answers", fr: "Envoyer mes réponses" },
-  done: { en: "% completed", fr: " % effectués" },
   pick: { en: "Choose an answer", fr: "Choisissez une réponse" },
 };
+
+const progressText = (percent: number, lang: Lang) => (lang === "en" ? `${percent}% completed` : `Progression : ${percent} %`);
 
 type Child = Node | string | null | undefined;
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attributes: Record<string, string | boolean | undefined> = {}, ...children: Child[]) {
@@ -65,7 +66,7 @@ export function mountSurvey(root: HTMLElement, survey: Survey, lang: Lang) {
     const q = questionAt(survey, state);
     const percent = q ? (survey.behaviour.progress[q.id] ?? 0) : 100;
     const bar = el("div", { class: "bar" }, el("div", { class: "bar-fill", style: `width:${percent}%` }));
-    const header = el("header", {}, el("p", { class: "brand" }, survey.brand), survey.banner ? el("p", { class: "banner" }, survey.banner[lang]) : null, el("p", { class: "percent" }, `${percent}${WORDS.done[lang]}`), bar);
+    const header = el("header", {}, el("p", { class: "brand" }, survey.brand), survey.banner ? el("p", { class: "banner" }, survey.banner[lang]) : null, el("p", { class: "percent" }, progressText(percent, lang)), bar);
     if (!q) {
       root.replaceChildren(header, el("main", {}, el("h1", { tabindex: "-1" }, fill(survey, state, survey.thanks[lang]))));
       return;

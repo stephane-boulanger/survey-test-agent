@@ -28,7 +28,7 @@ export type ToolName = keyof typeof INPUTS;
 
 const DESCRIPTIONS: Record<ToolName, string> = {
   open_survey: "Opens the survey from its first page in a new browser, in English (en) or in French (fr). Answers from earlier visits are gone. Returns the first page.",
-  play: `Does the steps in order, at most ${MAX_STEPS_PER_CALL}, and returns every page reached, each with its number. It stops at the first step the page does not allow and says why.`,
+  play: `Does the steps in order, at most ${MAX_STEPS_PER_CALL}, and returns the page after each button press and after the last step, each with its number. Between two presses, only the answers held when the button was pressed are shown. It stops at the first step the page does not allow and says why.`,
   report_bug: "Reports a bug seen on a page. The steps that led to that page are replayed in a fresh browser and the expectation is checked there. The bug is recorded only if the expectation is not met.",
   finish: "Ends the test. If parts of the specification have not been tried, returns the list instead.",
 };

@@ -2,7 +2,7 @@
 // still runs for real, so a change in the survey, the tools or the prompt no longer matches the recording and says so.
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 
@@ -18,7 +18,9 @@ export interface Usage {
 export interface Reply {
   stop_reason: string | null;
   content: Anthropic.Beta.BetaContentBlock[];
+  /** Every attempt of the call added up, a refused one included. */
   usage: Usage;
+  usd: number;
   served_by: string;
   latency_ms: number;
 }
@@ -37,6 +39,8 @@ interface Price {
 export const PRICES: Record<string, Price> = {
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cache_read: 0.01 },
   "claude-sonnet-5-6": { input: 2, output: 10, cache_read: 0.1 },
+  "claude-sonnet-5-5": { input: 2, output: 10, cache_read: 0.1 },
+  "claude-sonnet-5": { input: 2, output: 10, cache_read: 0.2 },
   "claude-opus-5-6": { input: 4, output: 20, cache_read: 0.2 },
 };
 /** Claude Haiku 5.5 costs five times more per token once a prompt is longer than this. */
@@ -71,6 +75,27 @@ export class Budget {
   }
 }
 
+interface Counts {
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
+  model?: string | null;
+}
+
+/** A call can be refused by one model and answered by another. Each attempt is billed at its own model's price. */
+export function billed(message: { model: string; usage: Counts & { iterations?: unknown } }): { usage: Usage; usd: number } {
+  const attempts = Array.isArray(message.usage.iterations) && message.usage.iterations.length ? (message.usage.iterations as Counts[]) : [message.usage];
+  const usage: Usage = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
+  let usd = 0;
+  for (const a of attempts) {
+    const part = { input: a.input_tokens, output: a.output_tokens, cache_read: a.cache_read_input_tokens ?? 0, cache_write: a.cache_creation_input_tokens ?? 0 };
+    for (const key of Object.keys(usage) as (keyof Usage)[]) usage[key] += part[key];
+    usd += costOf(a.model ?? message.model, part);
+  }
+  return { usage, usd };
+}
+
 export const live = (name: string, effort: Effort, budget: Budget, client = new Anthropic()): Model => ({
   name,
   effort,
@@ -79,10 +104,9 @@ export const live = (name: string, effort: Effort, budget: Budget, client = new 
     const started = performance.now();
     try {
       const message = await client.beta.messages.create(params);
-      const u = message.usage;
-      const usage = { input: u.input_tokens, output: u.output_tokens, cache_read: u.cache_read_input_tokens ?? 0, cache_write: u.cache_creation_input_tokens ?? 0 };
-      settle(costOf(message.model, usage));
-      return { stop_reason: message.stop_reason, content: message.content, usage, served_by: message.model, latency_ms: Math.round(performance.now() - started) };
+      const { usage, usd } = billed(message);
+      settle(usd);
+      return { stop_reason: message.stop_reason, content: message.content, usage, usd, served_by: message.model, latency_ms: Math.round(performance.now() - started) };
     } catch (error) {
       settle(0);
       throw error;
@@ -101,9 +125,11 @@ interface Recording {
 const fingerprint = (params: Params) => createHash("sha256").update(JSON.stringify(params)).digest("hex").slice(0, 32);
 export const recordingPath = (dir: string, model: string, scenario: string) => `${dir}/${model}/${scenario}.json`;
 
-/** Keeps every reply on disk as it arrives, so a run that stops half way loses nothing. */
-export function recorded(model: Model, dir: string, scenario: string, now: string): Model {
+/** Keeps every reply on disk as it arrives. The file takes its final name only when the run is over, so a run cut half
+ * way is never taken for a recording, and what it cost stays readable. */
+export function recorded(model: Model, dir: string, scenario: string, now: string): Model & { done(): void } {
   const path = recordingPath(dir, model.name, scenario);
+  const partial = `${path}.partial`;
   const recording: Recording = { scenario, model: model.name, effort: model.effort, recorded_at: now, calls: [] };
   return {
     ...model,
@@ -111,9 +137,10 @@ export function recorded(model: Model, dir: string, scenario: string, now: strin
       const reply = await model.call(params);
       recording.calls.push({ request: fingerprint(params), reply });
       mkdirSync(dirname(path), { recursive: true });
-      writeFileSync(path, `${JSON.stringify(recording, null, 1)}\n`);
+      writeFileSync(partial, `${JSON.stringify(recording, null, 1)}\n`);
       return reply;
     },
+    done: () => renameSync(partial, path),
   };
 }
 
@@ -121,7 +148,7 @@ export class RecordingError extends Error {
   override name = "RecordingError";
 }
 
-export function replayed(dir: string, name: string, scenario: string): Model {
+export function replayed(dir: string, name: string, scenario: string): Model & { done(): void } {
   const path = recordingPath(dir, name, scenario);
   if (!existsSync(path)) throw new RecordingError(`No recording at ${path}.`);
   const recording = JSON.parse(readFileSync(path, "utf8")) as Recording;
@@ -134,6 +161,9 @@ export function replayed(dir: string, name: string, scenario: string): Model {
       if (!call) throw new RecordingError(`${path} has only ${recording.calls.length} calls. The run no longer matches it: record it again.`);
       if (call.request !== fingerprint(params)) throw new RecordingError(`Call ${next} of ${path} was recorded for another request. The survey, the tools or the prompt changed: record it again.`);
       return call.reply;
+    },
+    done() {
+      if (next !== recording.calls.length) throw new RecordingError(`The run used ${next} of the ${recording.calls.length} calls of ${path}. It no longer matches it: record it again.`);
     },
   };
 }

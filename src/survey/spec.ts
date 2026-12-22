@@ -6,9 +6,9 @@ export interface Requirement {
 }
 
 const lines = [
-  "The survey is offered in English and in French. Every text on a page is in the language of the survey.",
+  "The survey is offered in English and in French. Every text on a page is in the language of the survey, except the company name, Velane Night Trains, which is never translated.",
   "The first question asks which night train the passenger took. It offers three routes in this order: Paris to Vienna, Brussels to Milan, Lyon to Barcelona.",
-  "Every later text that names a train names the route the passenger chose, including the thank-you page.",
+  "The recommendation question and the thank-you page name the route the passenger chose. No later text names another route.",
   "The recommendation question uses a scale from 0 to 10, where 0 means “Not at all likely” and 10 means “Extremely likely”.",
   "A score from 0 to 6 leads to the question “What should we fix first?”. It is optional and accepts a text of up to 200 characters.",
   "A score of 9 or 10 leads to the question “What did you enjoy most?”.",

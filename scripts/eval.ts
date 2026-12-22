@@ -1,7 +1,8 @@
 // Runs the agent on every survey and measures it.
 //
 //   node scripts/eval.ts                                      replays the recordings: no key, no network, no cost
-//   node scripts/eval.ts --record --max-usd 2                 records with the real model (needs `ant auth login` or ANTHROPIC_API_KEY)
+//   node scripts/eval.ts --record --max-usd 2                 records with the real model (needs `ant auth login` or ANTHROPIC_API_KEY).
+//                                                             The limit covers the whole command. Claude Sonnet 5.6 needs more than 2.
 //   Options: --model claude-haiku-5-5   --effort low|medium|high   --only id,id   --missing (record what has no recording)
 //            --strict (exit 1 when a threshold is missed)
 
@@ -48,7 +49,8 @@ async function runOne(scenario: Scenario) {
   effortUsed = model.effort;
   const site = surveySite(browser, html, scenario.id);
   const run = await testSurvey(site.open, model);
-  const result = await grade(run, scenario, surveySite(browser, html, "clean").open);
+  model.done();
+  const result = await grade(run, scenario, surveySite(browser, html, scenario.id, true).open);
   outcomes.set(scenario.id, { scenario, run, grade: result });
   const verdict = scenario.kind === "harmless" ? (result.falseAlarms.length ? "FALSE ALARM" : "quiet") : result.caught ? "found" : "MISSED";
   console.log(`${verdict.padEnd(12)}${scenario.id.padEnd(22)}${run.ended}, ${run.bugs.length} kept, ${run.dropped.length} dropped, ${run.pages.length} pages, ${run.modelCalls} calls, $${run.usd.toFixed(4)}`);

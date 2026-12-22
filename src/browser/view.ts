@@ -27,11 +27,17 @@ export type Step =
   | { do: "write"; text: string }
   | { do: "press"; target: string };
 
+/** The control a step used, with its name exactly as on the page. */
+export interface Used {
+  role: Role;
+  name: string;
+}
+
 /** One survey open in a browser of its own. */
 export interface Session {
   read(): Promise<View>;
-  /** Performs one step; returns the reason when it cannot. */
-  perform(step: Step): Promise<{ ok: true; role: Role } | { ok: false; error: string }>;
+  /** Performs one step; returns the control it used, or the reason when it cannot. */
+  perform(step: Step): Promise<({ ok: true } & Used) | { ok: false; error: string }>;
   close(): Promise<void>;
 }
 /** Opens the survey from the start, with nothing kept from an earlier visit. */
@@ -47,7 +53,8 @@ export const plain = (text: string) =>
     .toLowerCase();
 
 /** A pattern for whole words: "0 = Not at all likely" is not found inside "10 = Not at all likely". */
-export const wholeWords = (text: string) => `(?<![\\p{L}\\p{N}])${text.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")}(?![\\p{L}\\p{N}])`;
+export const wholeWords = (text: string) => `(?<![\\p{L}\\p{N}])${escaped(text)}(?![\\p{L}\\p{N}])`;
+export const escaped = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
 
 export const controls = (view: View) => view.lines.filter((l): l is Control => l.kind === "control");
 export const texts = (view: View) => view.lines.filter((l): l is TextLine => l.kind === "text").map((l) => l.text);

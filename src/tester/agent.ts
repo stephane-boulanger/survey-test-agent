@@ -2,17 +2,20 @@
 // bug, and refuses to end while a part of the specification has not been tried.
 
 import type Anthropic from "@anthropic-ai/sdk";
-import type { OpenSurvey, Role, Step } from "../browser/view.ts";
+import type { OpenSurvey, Step, Used } from "../browser/view.ts";
 import { runTest, type BugTest } from "./bug-test.ts";
 import { coverage, type Goal } from "./coverage.ts";
 import { sentence } from "./expectation.ts";
-import { costOf, type Model, type Params } from "./model.ts";
+import type { Model, Params } from "./model.ts";
+import { LIMITS } from "./limits.ts";
 import { firstMessage, SYSTEM_PROMPT } from "./prompt.ts";
 import { INPUTS, MAX_STEPS_PER_CALL, TOOLS, type ToolName } from "./tools.ts";
 import { pageText, Walks } from "./walk.ts";
+import { wordingProblem } from "./wording.ts";
 
-export const LIMITS = { modelCalls: 60, steps: 600, reports: 12, reminders: 2 };
-const MAX_TOKENS = 8000;
+const MAX_TOKENS = 16_000;
+/** The reply is cut or does not follow the tools' format: it is dropped and asked again. */
+const UNUSABLE = new Set(["max_tokens", "schema_enforcement_failed"]);
 /** These models can refuse by mistake; the API then answers with another model, in the same call. */
 const WITH_FALLBACK = new Set(["claude-sonnet-5-6", "claude-opus-5-6"]);
 
@@ -30,7 +33,7 @@ export interface Bug {
   /** Number of the page the agent saw it on. */
   page: number;
   test: BugTest;
-  roles: Role[];
+  used: Used[];
   /** What the fresh browser showed instead. */
   found: string;
 }
@@ -51,6 +54,8 @@ export interface RunResult {
   bugs: Bug[];
   /** Reports the fresh browser did not confirm. Kept for the measures, never shown as bugs. */
   dropped: { requirement: string; title: string; answer: string }[];
+  /** Reports sent back before any replay, because they expected words found nowhere. */
+  reworded: number;
   tried: Goal[];
   notTried: Goal[];
   events: Event[];
@@ -67,6 +72,8 @@ export async function testSurvey(open: OpenSurvey, model: Model): Promise<RunRes
   const dropped: RunResult["dropped"] = [];
   const events: Event[] = [];
   let attempts = 0;
+  let reworded = 0;
+  let retries = 0;
   let reminders = 0;
   let modelCalls = 0;
   let usd = 0;
@@ -95,6 +102,12 @@ export async function testSurvey(open: OpenSurvey, model: Model): Promise<RunRes
       if (!page) return { text: `There is no page ${number}.`, failed: true };
       const key = JSON.stringify([requirement, expectation]);
       if (bugs.some((b) => JSON.stringify([b.requirement, b.test.expectation]) === key)) return { text: "This bug is already recorded." };
+      const problem = wordingProblem(expectation, walks.pages);
+      if (problem) {
+        reworded++;
+        events.push({ type: "report", requirement, title, page: number, expectation: sentence(expectation), confirmed: false, answer: problem });
+        return { text: `Not checked. ${problem}`, failed: true };
+      }
       if (++attempts > LIMITS.reports) return { text: "This test has used all its reports. Call finish.", failed: true };
       const test: BugTest = { lang: page.lang, steps: page.steps, expectation };
       const result = await runTest(open, test);
@@ -105,7 +118,7 @@ export async function testSurvey(open: OpenSurvey, model: Model): Promise<RunRes
           : result.outcome === "passes"
             ? `Not recorded: in a fresh browser, after the same steps, the page meets this expectation. ${result.found}`
             : `Not recorded: step ${result.step} could not be replayed. ${result.error}`;
-      if (result.outcome === "fails") bugs.push({ requirement, title, page: number, test, roles: result.roles, found: result.found });
+      if (result.outcome === "fails") bugs.push({ requirement, title, page: number, test, used: result.used, found: result.found });
       else dropped.push({ requirement, title, answer });
       events.push({ type: "report", requirement, title, page: number, expectation: sentence(expectation), confirmed, answer });
       return { text: answer };
@@ -139,18 +152,20 @@ export async function testSurvey(open: OpenSurvey, model: Model): Promise<RunRes
 
   const result = (ended: RunResult["ended"], reason?: string): RunResult => {
     const { done, missing } = coverage(walks.moves, walks.pages);
-    return { ended, ...(reason ? { reason } : {}), bugs, dropped, tried: done, notTried: missing, events, pages: walks.pages, modelCalls, steps: walks.stepCount, usd, seconds: Math.round(ms / 100) / 10 };
+    return { ended, ...(reason ? { reason } : {}), bugs, dropped, reworded, tried: done, notTried: missing, events, pages: walks.pages, modelCalls, steps: walks.stepCount, usd, seconds: Math.round(ms / 100) / 10 };
   };
 
   try {
     while (modelCalls < LIMITS.modelCalls) {
       modelCalls++;
       const reply = await model.call({ ...base, messages: [...messages] } as Params);
-      usd += costOf(reply.served_by, reply.usage);
+      usd += reply.usd;
       ms += reply.latency_ms;
-      for (const block of reply.content) if (block.type === "text" && block.text.trim()) events.push({ type: "note", text: block.text.trim() });
+      if (UNUSABLE.has(reply.stop_reason ?? "") && retries++ < LIMITS.retries) continue;
       if (reply.stop_reason !== "tool_use" && reply.stop_reason !== "end_turn") return result("stopped", `the model stopped with "${reply.stop_reason}"`);
-      messages.push({ role: "assistant", content: reply.content as Anthropic.Beta.BetaContentBlockParam[] });
+      if (reply.content.length) messages.push({ role: "assistant", content: reply.content as Anthropic.Beta.BetaContentBlockParam[] });
+
+      for (const block of reply.content) if (block.type === "text" && block.text.trim()) events.push({ type: "note", text: block.text.trim() });
 
       const calls = reply.content.filter((b) => b.type === "tool_use");
       if (!calls.length) {

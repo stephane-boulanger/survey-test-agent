@@ -33,7 +33,7 @@ const satisfactionWith = (service: Option): ChoiceQuestion => ({
   kind: "single",
   control: "list",
   required: true,
-  text: t(`How satisfied were you with this service: ${service.label.en}?`, `Quelle est votre satisfaction concernant ce service : ${service.label.fr} ?`),
+  text: t(`How satisfied were you with this service: ${service.label.en}?`, `Dans quelle mesure avez-vous été satisfait de ce service : ${service.label.fr} ?`),
   options: SATISFACTION,
   askIf: { question: "services", anyOf: [service.id] },
 });
@@ -47,7 +47,7 @@ const questions: Survey["questions"] = [
     required: true,
     text: t(
       "How likely are you to recommend the [route] night train to a friend?",
-      "Quelle est la probabilité que vous recommandiez le train de nuit [route] à un proche ?",
+      "Quelle est la probabilité que vous recommandiez le train de nuit [route] à un ami ?",
     ),
     options: Array.from({ length: 11 }, (_, n) => option(String(n), String(n), String(n))),
     legend: [t("0 = Not at all likely", "0 = Pas du tout probable"), t("10 = Extremely likely", "10 = Extrêmement probable")],

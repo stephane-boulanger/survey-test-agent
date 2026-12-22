@@ -4,9 +4,9 @@ import { z } from "zod";
 import { controls, offered, plain, progress, selected, texts, wholeWords, written, type View } from "../browser/view.ts";
 
 export const Expectation = z.union([
-  z.strictObject({ page_should: z.literal("show"), text: z.string().describe("A text the specification asks for and the page lacks.") }),
-  z.strictObject({ page_should: z.literal("not_show"), text: z.string().describe("A text on the page that breaks the specification, copied from the page.") }),
-  z.strictObject({ page_should: z.literal("offer"), answers: z.array(z.string()).describe("Every answer the page should offer, in the right order.") }),
+  z.strictObject({ page_should: z.literal("show"), text: z.string().describe("A text the page lacks, in the exact words of the specification or of another page.") }),
+  z.strictObject({ page_should: z.literal("not_show"), text: z.string().describe("The wrong text, copied from the page.") }),
+  z.strictObject({ page_should: z.literal("offer"), answers: z.array(z.string()).describe("Every answer the page should offer, in the right order, in the exact words of the specification or of a page.") }),
   z.strictObject({ page_should: z.literal("have_selected"), answers: z.array(z.string()).describe("The answers that should be selected on the page, and no other. Empty when none should be.") }),
   z.strictObject({ page_should: z.literal("hold_text"), length: z.number().int().describe("How many characters the text field should hold after these steps.") }),
   z.strictObject({ page_should: z.literal("show_progress_of_at_least"), percent: z.number().int().describe("The progress already reached on the page before.") }),

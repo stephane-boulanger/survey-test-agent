@@ -68,8 +68,8 @@ export function pageReader(doc: Document = document) {
   };
 
   /** The element a step acts on, or why there is none. `option` is the value to pick in a menu. */
-  const find = (step: Step): { element: HTMLElement; role: Role; option?: string } | { error: string } => {
-    const all = [...doc.querySelectorAll<HTMLElement>(CONTROLS)].filter(isVisible).map((element) => ({ element, role: roleOf(element) }));
+  const find = (step: Step): { element: HTMLElement; role: Role; name: string; option?: string } | { error: string } => {
+    const all = [...doc.querySelectorAll<HTMLElement>(CONTROLS)].filter(isVisible).map((element) => ({ element, role: roleOf(element), name: nameOf(element) }));
     if (step.do === "write") {
       const fields = all.filter((c) => c.role === "field");
       return fields.length === 1 ? fields[0]! : { error: fields.length ? "This page has several text fields." : "This page has no text field." };
@@ -77,12 +77,12 @@ export function pageReader(doc: Document = document) {
     const wanted = plain(step.target);
     if (step.do === "press") {
       const buttons = all.filter((c) => c.role === "button");
-      const matches = buttons.filter((c) => plain(nameOf(c.element)) === wanted);
+      const matches = buttons.filter((c) => plain(c.name) === wanted);
       if (matches.length === 1) return matches[0]!;
-      return { error: `${matches.length ? "Several buttons are" : "No button is"} named "${step.target}". Buttons here: ${buttons.map((c) => nameOf(c.element)).join(", ") || "none"}.` };
+      return { error: `${matches.length ? "Several buttons are" : "No button is"} named "${step.target}". Buttons here: ${buttons.map((c) => c.name).join(", ") || "none"}.` };
     }
     const answers = all.flatMap((c) => {
-      if (c.role === "radio" || c.role === "checkbox") return [{ ...c, name: nameOf(c.element) }];
+      if (c.role === "radio" || c.role === "checkbox") return [c];
       if (c.role === "menu") return menuOptions(c.element as HTMLSelectElement).map((o) => ({ ...c, name: clean(o.textContent), option: o.value }));
       return [];
     });

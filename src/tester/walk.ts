@@ -10,6 +10,8 @@ export interface SeenPage {
   view: View;
   /** Every step since this visit opened the survey. */
   steps: Step[];
+  /** What was selected or written when the button that led here was pressed. */
+  arrivedWith?: string;
 }
 
 /** One press of a button: what was answered before it, and the page it led to. */
@@ -19,6 +21,8 @@ export interface Move {
   from: View;
   selected: string[];
   written: string;
+  /** The text given to the field on that page, which the page may have cut. */
+  typed: string;
   to: View;
 }
 
@@ -35,8 +39,8 @@ export class Walks {
     this.openSurvey = openSurvey;
   }
 
-  private async see(): Promise<SeenPage> {
-    const page = { number: this.pages.length + 1, lang: this.lang, view: await this.session!.read(), steps: [...this.steps] };
+  private async see(arrivedWith?: string): Promise<SeenPage> {
+    const page = { number: this.pages.length + 1, lang: this.lang, view: await this.session!.read(), steps: [...this.steps], ...(arrivedWith ? { arrivedWith } : {}) };
     this.pages.push(page);
     return page;
   }
@@ -65,9 +69,10 @@ export class Walks {
       this.steps.push(step);
       seen = false;
       if (step.do === "press" && from) {
-        const page = await this.see();
+        const page = await this.see(answersOn(from, done.name));
         pages.push(page);
-        this.moves.push({ lang: this.lang, pressed: step.target, from, selected: selected(from), written: written(from), to: page.view });
+        const typed = this.steps.slice(this.steps.slice(0, -1).findLastIndex((s) => s.do === "press") + 1).findLast((s) => s.do === "write")?.text ?? "";
+        this.moves.push({ lang: this.lang, pressed: step.target, from, selected: selected(from), written: written(from), typed, to: page.view });
         seen = true;
       }
     }
@@ -81,4 +86,11 @@ export class Walks {
   }
 }
 
-export const pageText = (page: SeenPage) => `Page ${page.number} (${page.lang === "en" ? "English" : "French"})\n${describe(page.view)}`;
+/** The answers on a page when its button was pressed. Without this line, a fault that shows only then would go unseen. */
+function answersOn(view: View, button: string): string {
+  const text = written(view);
+  const answers = selected(view).length ? selected(view).join(", ") : text ? `a text of ${text.length} characters, "${text}"` : "no answer";
+  return `after <${button}> with ${answers}`;
+}
+
+export const pageText = (page: SeenPage) => `Page ${page.number} (${page.lang === "en" ? "English" : "French"}${page.arrivedWith ? `, ${page.arrivedWith}` : ""})\n${describe(page.view)}`;

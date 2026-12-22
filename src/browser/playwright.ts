@@ -15,7 +15,7 @@ export interface SurveySite {
   refused: string[];
 }
 
-export function surveySite(browser: Browser, html: string, scenarioId: string): SurveySite {
+export function surveySite(browser: Browser, html: string, scenarioId: string, repaired = false): SurveySite {
   const refused: string[] = [];
   const open: OpenSurvey = async (lang) => {
     const context = await browser.newContext({ locale: lang === "fr" ? "fr-FR" : "en-GB", viewport: { width: 900, height: 900 }, acceptDownloads: false });
@@ -28,16 +28,16 @@ export function surveySite(browser: Browser, html: string, scenarioId: string): 
     const page = await context.newPage();
     page.setDefaultTimeout(TIMEOUT_MS);
     page.on("dialog", (dialog) => void dialog.dismiss());
-    await page.goto(`${ORIGIN}/?s=${encodeURIComponent(scenarioId)}&lang=${lang}`);
+    await page.goto(`${ORIGIN}/?s=${encodeURIComponent(scenarioId)}&lang=${lang}${repaired ? "&repaired" : ""}`);
     return {
       read: () => page.evaluate(`${READER}.read()`) as Promise<View>,
       close: () => context.close(),
       async perform(step) {
         const found = await page.evaluateHandle(`${READER}.find(${JSON.stringify(step)})`);
-        const { error, role, option } = (await found.evaluate((f) => {
-          const { error, role, option } = f as { error?: string; role?: string; option?: string };
-          return { error, role, option };
-        })) as { error?: string; role?: Role; option?: string };
+        const { error, role, name, option } = (await found.evaluate((f) => {
+          const { error, role, name, option } = f as { error?: string; role?: string; name?: string; option?: string };
+          return { error, role, name, option };
+        })) as { error?: string; role?: Role; name?: string; option?: string };
         if (error || !role) return { ok: false, error: error ?? "Nothing to act on." };
         const element = (await found.getProperty("element")).asElement() as ElementHandle<HTMLElement>;
         try {
@@ -47,7 +47,7 @@ export function surveySite(browser: Browser, html: string, scenarioId: string): 
         } catch {
           return { ok: false, error: `The page did not let a passenger do this: ${step.do} "${step.do === "write" ? step.text : step.target}".` };
         }
-        return { ok: true, role };
+        return { ok: true, role, name: name ?? "" };
       },
     };
   };

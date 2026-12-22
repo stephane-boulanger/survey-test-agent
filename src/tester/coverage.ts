@@ -2,6 +2,7 @@
 // specification: each branch, each side of a limit, each kind of refusal. What was not tried is said, not hidden.
 
 import { plain, texts, type Step, type View } from "../browser/view.ts";
+import { isEmail } from "../survey/engine.ts";
 import { CLEAN_SURVEY, SERVICES } from "../survey/survey.ts";
 import type { Lang, Option } from "../survey/types.ts";
 import type { Move, SeenPage } from "./walk.ts";
@@ -31,6 +32,7 @@ interface Fact {
   /** Position of the chosen answers in the list of the specification. */
   chosen: string[];
   written: string;
+  typed: string;
 }
 
 const order = (id: string | null) => (id === "thanks" ? Infinity : CLEAN_SURVEY.questions.findIndex((q) => q.id === id));
@@ -40,7 +42,7 @@ function factOf(move: Move): Fact {
   const question = CLEAN_SURVEY.questions.find((q) => q.id === from);
   const options = question && "options" in question ? question.options : [];
   const chosen = move.selected.map((name) => options.find((o) => plain(o.label[move.lang]) === plain(name))?.id ?? "unknown");
-  return { lang: move.lang, from, to: questionOn(move.to, move.lang), chosen, written: move.written };
+  return { lang: move.lang, from, to: questionOn(move.to, move.lang), chosen, written: move.written, typed: move.typed };
 }
 
 export interface Goal {
@@ -71,7 +73,7 @@ const GOALS: (Goal & { done: (facts: Fact[], pages: SeenPage[]) => boolean })[] 
   some("a route other than the first one", ["R3"], (f) => f.from === "route" && f.chosen.some((id) => id !== "vienna")),
   ...["6", "7", "8", "9"].map((score) => some(`a score of ${score}`, [Number(score) < 7 ? "R5" : Number(score) < 9 ? "R7" : "R6"], answered("recommend", score))),
   some("the optional comment left empty", ["R5", "R16"], (f) => f.from === "fix_first" && !isBack(f) && f.written === ""),
-  { what: "a comment of more than 100 characters", requirements: ["R5"], done: (facts, pages) => facts.some((f) => f.from === "fix_first" && f.written.length > 100) || pages.some((p) => p.steps.some((s) => s.do === "write" && s.text.length > 100)) },
+  some("a comment of more than 100 characters, then Next", ["R5"], (f) => f.from === "fix_first" && f.typed.length > 100),
   ...[
     ["on_time", "an arrival on time"],
     ["under_1h", "an arrival less than 1 hour late"],
@@ -86,7 +88,7 @@ const GOALS: (Goal & { done: (facts: Fact[], pages: SeenPage[]) => boolean })[] 
   some("no service used", ["R12"], (f) => f.from === "services" && !isBack(f) && f.chosen.length === 1 && f.chosen[0] === "none"),
   some("contact refused", ["R14"], answered("contact", "no")),
   some("contact accepted", ["R14"], answered("contact", "yes")),
-  some("an invalid email address", ["R15"], (f) => f.from === "email" && f.written !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.written)),
+  some("an invalid email address", ["R15"], (f) => f.from === "email" && f.written !== "" && !isEmail(f.written)),
   some("Back after an answer", ["R17"], isBack),
   { what: "the thank-you page", requirements: ["R3"], done: (facts) => facts.some((f) => f.to === "thanks") },
   ...required.map((q) => some(`no answer to “${q.text.en.replace("[route] ", "")}”`, ["R16"], (f) => f.from === q.id && !isBack(f) && f.chosen.length === 0 && f.written === "")),

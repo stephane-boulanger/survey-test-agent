@@ -7,7 +7,7 @@ export interface Call {
 const USAGE = { input: 100, output: 10, cache_read: 0, cache_write: 0 };
 
 /** A model that follows a script: each turn is a list of tool calls, a text, or a function of the last request. */
-export function scripted(turns: (Call[] | string | ((params: Params) => Call[]))[], stop?: string): Model & { seen: Params[] } {
+export function scripted(turns: (Call[] | string | ((params: Params) => Call[]))[], stop?: string | ((turn: number) => string | undefined)): Model & { seen: Params[] } {
   const seen: Params[] = [];
   return {
     name: "claude-haiku-5-5",
@@ -18,7 +18,7 @@ export function scripted(turns: (Call[] | string | ((params: Params) => Call[]))
       seen.push(params);
       const calls = typeof turn === "function" ? turn(params) : turn;
       const content = typeof calls === "string" ? [{ type: "text", text: calls, citations: null }] : calls.map((c, i) => ({ type: "tool_use", id: `call_${seen.length}_${i}`, name: c.name, input: c.input }));
-      return Promise.resolve({ stop_reason: stop ?? (typeof calls === "string" ? "end_turn" : "tool_use"), content: content as Reply["content"], usage: USAGE, served_by: "claude-haiku-5-5", latency_ms: 5 });
+      return Promise.resolve({ stop_reason: (typeof stop === "function" ? stop(seen.length) : stop) ?? (typeof calls === "string" ? "end_turn" : "tool_use"), content: content as Reply["content"], usage: USAGE, usd: 0.001, served_by: "claude-haiku-5-5", latency_ms: 5 });
     },
   };
 }

@@ -40,14 +40,18 @@ export function write(survey: Survey, state: State, text: string): State {
   return { ...state, answers: { ...state.answers, [question.id]: text ? [text.slice(0, question.maxLength)] : [] }, message: null };
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const ATOM = "[a-z0-9!#$%&'*+/=?^_`{|}~-]+";
+const HOST = "[a-z0-9](?:[a-z0-9-]*[a-z0-9])?";
+const EMAIL = new RegExp(`^${ATOM}(?:\\.${ATOM})*@(?:${HOST}\\.)+[a-z]{2,}$`, "i");
+/** Dot-separated words, one @, a domain that ends in letters. Spaces around the address are ignored. */
+export const isEmail = (text: string) => EMAIL.test(text.trim());
 
 export function next(survey: Survey, state: State): State {
   const question = questionAt(survey, state);
   if (!question) return state;
   const answer = state.answers[question.id] ?? [];
   if (question.required && answer.length === 0) return { ...state, message: "missing" };
-  if (question.kind === "email" && survey.behaviour.checksEmail && !EMAIL.test(answer[0] ?? "")) return { ...state, message: "email" };
+  if (question.kind === "email" && survey.behaviour.checksEmail && !isEmail(answer[0] ?? "")) return { ...state, message: "email" };
   const following = survey.questions.slice(survey.questions.indexOf(question) + 1).find((q) => isAsked(q, state.answers));
   return { ...state, at: following?.id ?? THANKS, message: null };
 }
