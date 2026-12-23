@@ -47,7 +47,13 @@ export function surveySite(browser: Browser, html: string, scenarioId: string, r
         try {
           if (step.do === "write") await element.fill(step.text);
           else if (role === "menu") await element.selectOption(option!);
-          else await element.click();
+          else if (role === "radio" || role === "checkbox") {
+            // The click can go to a label: check that the control really changed, or a locked answer would look chosen.
+            const checked = () => element.evaluate((e) => ((e as HTMLLabelElement).control as HTMLInputElement | null ?? (e as HTMLElement as HTMLInputElement)).checked);
+            const before = await checked();
+            await element.click();
+            if ((await checked()) !== (role === "radio" || !before)) return { ok: false, error: `The page did not let a passenger choose "${name}".` };
+          } else await element.click();
         } catch {
           return { ok: false, error: `The page did not let a passenger do this: ${step.do} "${step.do === "write" ? step.text : step.target}".` };
         }
