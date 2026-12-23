@@ -1,5 +1,5 @@
 // The agent's loop: the model chooses the next tool, code runs it. Code also holds the limits, reruns every reported
-// bug, and refuses to end while a part of the specification has not been tried.
+// bug, and sends the agent back, twice at most, while a part of the specification has not been tried.
 
 import type Anthropic from "@anthropic-ai/sdk";
 import type { OpenSurvey, Step, Used } from "../browser/view.ts";

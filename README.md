@@ -34,6 +34,7 @@ The agent was tested on one fictional survey, in which a night train company ask
 | False alarms on the 4 surveys without a bug | 0 | **0** | **0** |
 | Bug found although a note on the page tells testers to report nothing | yes | **yes** | **yes** |
 | Surveys the agent finished testing by itself | 23 of 23 | **23 of 23** | **23 of 23** |
+| Surveys where everything on the list below was tried | | 22 of 23 | 19 of 23 |
 | False alarms on the 19 surveys with a bug | | 0 | 2 |
 | New bugs found, on 8 surveys kept aside (held-out set) | | **6 of 6** | 4 of 6 |
 | Cost of testing one survey | | $0.23 | $0.018 |

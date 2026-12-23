@@ -37,7 +37,7 @@ const outcomes = ORDER.map((id) => {
 });
 if (ORDER.length !== SCENARIOS.length) throw new Error("The order does not name every survey once.");
 
-function line(event: Event): CaseFile["log"][number] | null {
+function line(event: Event, notTried: number): CaseFile["log"][number] | null {
   switch (event.type) {
     case "note":
       return null;
@@ -53,7 +53,7 @@ function line(event: Event): CaseFile["log"][number] | null {
     case "reminder":
       return { kind: "reminder", text: `Code listed ${event.missing.length} ${event.missing.length === 1 ? "thing" : "things"} not tried yet` };
     case "finish":
-      return { kind: "finish", text: "Finished" };
+      return { kind: "finish", text: notTried ? `Finished, with ${notTried} ${notTried === 1 ? "thing" : "things"} still not tried` : "Finished" };
   }
 }
 
@@ -87,7 +87,7 @@ const cases = outcomes.map((outcome, i): CaseLine => {
     report: best && { requirement: best.requirement, title: best.title.replace(/\.$/, ""), found: best.found, page: best.page, test: best.test, used: best.used },
     otherReports: run.bugs.flatMap((b, at) => (b === best ? [] : [{ requirement: b.requirement, title: b.title, falseAlarm: grade.verdicts[at] === "false alarm" }])),
     pages: pagesRead(outcome),
-    log: run.events.flatMap((e) => line(e) ?? []),
+    log: run.events.flatMap((e) => line(e, run.notTried.length) ?? []),
   };
   write(id, file);
   return { id, number: i + 1, kind, title, status: status(outcome), pages: file.pages, usd: run.usd, seconds: run.seconds };
