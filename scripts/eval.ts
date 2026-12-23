@@ -7,6 +7,7 @@
 //   Options: --model claude-haiku-5-5   --effort low|medium|high   --only id,id   --missing (record what has no recording)
 //            --resume (go on with runs cut by the limit, without paying again for their calls; add --missing, or the surveys
 //            already finished are recorded and paid again)   --at-once 8 (surveys in parallel)
+//            --pass 2 (another set of recordings, in recordings/pass-2, to see whether the results hold)
 //            --strict (exit 1 when a threshold is missed)   --held-out (the 8 surveys kept aside instead of the 23)
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -30,12 +31,18 @@ const { values: args } = parseArgs({
     resume: { type: "boolean", default: false },
     "at-once": { type: "string", default: "8" },
     only: { type: "string" },
+    pass: { type: "string", default: "1" },
     "max-usd": { type: "string" },
     strict: { type: "boolean", default: false },
     "held-out": { type: "boolean", default: false },
   },
 });
-const DIR = "recordings";
+if (!/^[1-9]$/.test(args.pass)) throw new Error("--pass needs a number, from 1 to 9.");
+// The name is part of the path of the recordings.
+if (!/^[a-z0-9-]+$/.test(args.model)) throw new Error(`Unknown model ${args.model}`);
+/** The first pass is the published one: the others never touch its files. */
+const suffix = args.pass === "1" ? "" : `-pass-${args.pass}`;
+const DIR = args.pass === "1" ? "recordings" : `recordings/pass-${args.pass}`;
 const effort = args.effort as Effort;
 if (!["low", "medium", "high"].includes(effort)) throw new Error(`Unknown effort ${effort}`);
 if (args.record && !(Number(args["max-usd"]) > 0)) throw new Error("A recorded run costs money: give its limit with --max-usd.");
@@ -63,7 +70,7 @@ async function runOne(scenario: Scenario) {
   const result = await grade(run, scenario, surveySite(browser, html, scenario.id, true).open);
   outcomes.set(scenario.id, { scenario, run, grade: result });
   const verdict = scenario.kind === "harmless" ? (result.falseAlarms.length ? "FALSE ALARM" : "quiet") : result.caught ? "found" : "MISSED";
-  console.log(`${verdict.padEnd(12)}${scenario.id.padEnd(22)}${run.ended}, ${run.bugs.length} kept, ${run.dropped.length} dropped, ${run.pages.length} pages, ${run.modelCalls} calls, $${run.usd.toFixed(4)}`);
+  console.log(`${verdict.padEnd(12)}${scenario.id.padEnd(22)}${run.ended}, ${run.bugs.length} kept, ${run.dropped.length} dropped, ${run.pages.length} pages, ${run.modelCalls} calls, ${run.notTried.length} not tried, $${run.usd.toFixed(4)}`);
 }
 
 const queue = [...scenarios];
@@ -84,15 +91,15 @@ const inOrder = scenarios.flatMap((s) => outcomes.get(s.id) ?? []);
 if (inOrder.length && args["held-out"]) {
   const measures = heldOut(inOrder);
   mkdirSync("out", { recursive: true });
-  writeFileSync(`out/held-out-${args.model}.json`, JSON.stringify({ model: args.model, effort: effortUsed, measures, outcomes: inOrder }, null, 1));
+  writeFileSync(`out/held-out-${args.model}${suffix}.json`, JSON.stringify({ model: args.model, effort: effortUsed, measures, outcomes: inOrder }, null, 1));
   console.log(`\nHeld-out set, ${args.model}: ${measures.caught} of ${measures.bugs} bugs found, ${measures.falseAlarms.length} false alarms, $${measures.usd.toFixed(2)}`);
   for (const text of [...measures.missed.map((m) => `Missed: ${m}`), ...measures.falseAlarms.map((a) => `False alarm: ${a}`), ...measures.unclear.map((a) => `To be read: ${a}`)]) console.log(`- ${text}`);
 } else if (inOrder.length) {
   const measures = measure(inOrder);
   const text = markdown(args.model, effortUsed, inOrder, measures);
   mkdirSync("out", { recursive: true });
-  writeFileSync(`out/eval-${args.model}.md`, text);
-  writeFileSync(`out/eval-${args.model}.json`, JSON.stringify({ model: args.model, effort: effortUsed, measures, outcomes: inOrder }, null, 1));
+  writeFileSync(`out/eval-${args.model}${suffix}.md`, text);
+  writeFileSync(`out/eval-${args.model}${suffix}.json`, JSON.stringify({ model: args.model, effort: effortUsed, measures, outcomes: inOrder }, null, 1));
   console.log(`\n${text.split("\n").slice(0, 18).join("\n")}`);
   if (args.strict && (!measures.passes || failures.length)) process.exitCode = 1;
 }
