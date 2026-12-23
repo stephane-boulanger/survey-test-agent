@@ -2,15 +2,21 @@
 
 [![CI](https://github.com/stephane-boulanger/survey-test-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/stephane-boulanger/survey-test-agent/actions/workflows/ci.yml)
 
-**An AI agent tests a survey in a real browser and writes a failing test for each bug it finds. Code runs every test again before anyone reads the report.**
+**One answer left in English. A scale upside down. A question shown to the wrong people. This AI agent finds them before the survey goes out.**
 
-[Play the demo](https://stephane-boulanger.github.io/survey-test-agent/): find the bug before the agent does.
+It takes a survey in a real browser and writes a failing test for each bug it finds. Code runs every test again before anyone reads the report.
+
+**18 of 18 planted bugs found, no false alarm on the 4 surveys without a bug, for $0.018 per survey with Claude Haiku 5.5.** [All results](#results)
+
+[**Play the demo**](https://stephane-boulanger.github.io/survey-test-agent/): find the bug before the agent does.
 
 ![The agent takes the survey, reports the bug, then its test fails on the survey and passes once the bug is fixed](docs/demo.gif)
 
 ## Why
 
-Before a survey goes out, someone has to click through every path, in every language, and compare it with the specification. It is slow, and the bugs that people miss are often small: a question shown to the wrong people, a scale in reverse order, one answer left in English.
+I automated customer surveys at AXA Banque, then managed the website and app surveys at SNCF Connect.
+
+Before a survey goes out, someone has to click through every path, in every language, and compare it with the specification. It is slow, and a small bug is easy to miss.
 
 A language model can do the clicking and the reading. The hard part is trusting what it reports. So here, **a bug report is a test**: a language, the steps from the first page, and what the page should show. If a fresh browser session does not see the same bug, the report is dropped.
 
@@ -82,4 +88,4 @@ npm run eval -- --record --max-usd 2
 - One final run per survey and per model. A new recording can give a different result, and this was not measured.
 - The list of things to try is written for this survey, and another survey needs its own. It does not include the 200-character limit of the comment.
 
-The survey, the company and its routes are fictional. The code is under the [MIT license](LICENSE). AI agents wrote the code. I set the scope, the rules, the targets and the budget.
+The survey, the company and its routes are fictional, and no data or code from an employer or a client is used. The code is under the [MIT license](LICENSE). AI agents wrote the code. I set the scope, the rules, the targets and the budget.
