@@ -6,7 +6,7 @@
 
 It takes a survey in a real browser and writes a failing test for each bug it finds. Code runs every test again before anyone reads the report.
 
-**18 of 18 planted bugs found, no false alarm on the 4 surveys without a bug, for $0.018 per survey with Claude Haiku 5.5.** [All results](#results)
+**On 23 copies of one fictional survey: all 19 planted bugs found, no false alarm on the 4 copies without a bug, for $0.018 per copy with Claude Haiku 5.5.** [All results](#results) · [Your own survey](#your-own-survey)
 
 [**Play the demo**](https://stephane-boulanger.github.io/survey-test-agent/): find the bug before the agent does.
 
@@ -80,12 +80,28 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 npm run eval -- --record --max-usd 2
 ```
 
+## Your own survey
+
+There is no command for this yet: the agent opens only the survey of this repository. For another one, you would have to change at least:
+
+| What | Where |
+| --- | --- |
+| The rules, in plain sentences | [`src/survey/spec.ts`](src/survey/spec.ts) |
+| How the survey is opened. Today it is one HTML text kept in memory, and every other request is blocked | [`src/browser/playwright.ts`](src/browser/playwright.ts) |
+| The list of things to try, and how each page is recognised, from the questions and answers in [`src/survey/survey.ts`](src/survey/survey.ts) | [`src/tester/coverage.ts`](src/tester/coverage.ts) |
+| The name of the survey and the testing advice, in the instructions | [`src/tester/prompt.ts`](src/tester/prompt.ts) |
+| The script that starts the agent. Today it runs only on the copies of this survey | [`scripts/eval.ts`](scripts/eval.ts) |
+
+English and French are also written in the code, in several files.
+
+A real survey has no fixed copy to check a report against, so a person has to read each one. The page reader may also need work. It is made for one question per page: it cannot write when a page has two text fields, or choose when two answers have the same name. And on a small survey made with LimeSurvey, an open source survey tool, it could not see any of the answers to choose from.
+
 ## Limits
 
 - The fresh browser session proves that the page differs from what the agent expected, not that the agent was right to expect it. Across all recorded runs, earlier passes included, it dropped 1 of 102 reports and let all 11 false alarms through. Here, running the test on the fixed survey catches them. On a real survey, a person still has to read each report.
 - One fictional survey, in two languages. A real one can be longer, with less clear rules.
 - The bugs were planted by the AI agent that wrote the code. They are common bugs, not a sample of real ones.
 - One final run per survey and per model. A new recording can give a different result, and this was not measured.
-- The list of things to try is written for this survey, and another survey needs its own. It does not include the 200-character limit of the comment.
+- Code helps the agent: when it wants to finish, it is told what it has not tried, twice at most. That list is written for this survey, and code recognises each page from the questions of the original survey, the copy with no change. The list does not include the 200-character limit of the comment.
 
 The survey, the company and its routes are fictional, and no data or code from an employer or a client is used. The code is under the [MIT license](LICENSE). AI agents wrote the code. I set the scope, the rules, the targets and the budget.

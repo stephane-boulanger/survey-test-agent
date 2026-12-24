@@ -86,6 +86,7 @@ function limits() {
       el("li", {}, "One fictional survey of about 13 pages. A real one can be longer and its rules less clear."),
       el("li", {}, "The bugs were planted by the AI agent that wrote the code. They are common survey bugs, not a sample of real ones."),
       el("li", {}, "The AI agent that wrote the code had read the held-out set before the last change, but had not run the test on it."),
+      el("li", {}, "Code reminds the agent, twice at most, of what it has not tried. That list is written for this survey, and code recognises each page from the questions of the original survey, the copy with no change. Another survey needs its own rules and its own list, and the agent cannot open one yet."),
       el("li", {}, "A model can answer differently each time. These are single runs, not averages."),
     ),
   );
@@ -100,7 +101,7 @@ async function start() {
     el(
       "main",
       {},
-      el("div", { class: "night" }, el("div", { class: "hero" }, el("h1", {}, "Find the bug before the agent does"), el("p", {}, "An AI agent tested 23 copies of one survey in a real browser. It found the bug in all 19 that have one, with no false alarm, and wrote a test that proves each bug. Pick a number and look for the bug yourself.")), play.node),
+      el("div", { class: "night" }, el("div", { class: "hero" }, el("h1", {}, "Find the bug before the agent does"), el("p", {}, `An AI agent tested 23 copies of one fictional survey in a real browser. 19 have a bug, planted on purpose. With ${name(summary.chosen)}, it found them all, had no false alarm, and wrote a test that reproduces each one. Pick a number and look for the bug yourself.`)), play.node),
       how(),
       results(summary),
       lessons(),
