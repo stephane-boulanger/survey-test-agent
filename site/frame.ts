@@ -20,6 +20,12 @@ export const surveyAddress = (scenario: string, lang: Lang, repaired = false) =>
 
 export const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
+/** The frame is as tall as the survey in it, so that no button hides under its edge. */
+function fit(frame: HTMLIFrameElement, doc: Document) {
+  const { ResizeObserver } = doc.defaultView as Window & typeof globalThis;
+  new ResizeObserver(() => frame.style.setProperty("--content", `${doc.body.offsetHeight}px`)).observe(doc.body);
+}
+
 export function load(frame: HTMLIFrameElement, address: string): Promise<Document> {
   return new Promise((ready, failed) => {
     const timer = setTimeout(() => failed(new Error("The survey did not load.")), 10_000);
@@ -30,7 +36,10 @@ export function load(frame: HTMLIFrameElement, address: string): Promise<Documen
       frame.removeEventListener("load", loaded);
       clearTimeout(timer);
       // The browser shows its own error page in the frame, and keeps it closed to this one.
-      if (doc) ready(doc);
+      if (doc) {
+        fit(frame, doc);
+        ready(doc);
+      }
       else failed(new Error("The survey did not load."));
     };
     frame.addEventListener("load", loaded);

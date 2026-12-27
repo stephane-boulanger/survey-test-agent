@@ -19,9 +19,9 @@ footer { color: var(--soft); font-size: 15px; border-top: 1px solid var(--line);
 footer a, .broken a { color: var(--blue); }
 
 .night { background: var(--night); color: #fff; padding: 20px max(24px, calc((100vw - 1240px) / 2)) 44px; }
-.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px 40px; align-items: end; margin-bottom: 26px; }
-h1 { font-size: clamp(32px, 4.2vw, 54px); font-weight: 700; letter-spacing: -.02em; }
-.hero p { color: #c9d1ea; font-size: 17px; max-width: 54ch; }
+.hero { display: grid; gap: 8px; margin-bottom: 22px; }
+h1 { font-size: clamp(32px, 3.6vw, 46px); font-weight: 700; letter-spacing: -.02em; }
+.hero p { color: #c9d1ea; font-size: 18px; }
 .hero b { color: #fff; }
 
 /* The train: one window per survey. */
@@ -56,6 +56,7 @@ button:disabled { opacity: .55; cursor: default; }
 
 /* The easy start: four answers, one click. */
 .answers { display: grid; gap: 10px; }
+.answer-now { display: none; }
 .answer { min-height: 52px; padding: 12px 16px; text-align: left; font-weight: 600; line-height: 1.3; color: #fff; background: var(--rail); border: 1px solid #6474ad; border-radius: 10px; transition: background .15s, border-color .15s; }
 .answer:hover { background: #384a85; border-color: var(--lamp); }
 .answer[aria-disabled] { cursor: default; background: transparent; border-color: var(--rail); color: #9aa6cc; text-decoration: line-through; }
@@ -63,7 +64,7 @@ button:disabled { opacity: .55; cursor: default; }
 .answer.right, .answer.right:hover { background: #15543a; border-color: #5fd29b; color: #fff; text-decoration: none; }
 .answer[aria-disabled]:has(~ .right), .answer.right ~ .answer { text-decoration: none; }
 
-.rules { display: grid; gap: 2px; max-height: 296px; overflow-y: auto; border: 1px solid var(--rail); border-radius: 8px; padding: 6px; background: var(--night); }
+.rules { display: grid; gap: 2px; max-height: 380px; overflow-y: auto; border: 1px solid var(--rail); border-radius: 8px; padding: 6px; background: var(--night); }
 .rules label { display: flex; align-items: flex-start; gap: 10px; padding: 7px 8px; border-radius: 6px; font-size: 15px; line-height: 1.4; cursor: pointer; }
 .rules label:hover { background: var(--deep); }
 .rules label:has(input:checked) { background: var(--rail); color: #fff; }
@@ -86,18 +87,19 @@ button:disabled { opacity: .55; cursor: default; }
 details { border-top: 1px solid var(--rail); padding-top: 12px; }
 summary { cursor: pointer; font-weight: 600; }
 details > :not(summary) { margin-top: 10px; }
-pre { margin: 0; padding: 14px; background: var(--night); border-radius: 8px; overflow-x: auto; font: 13px/1.6 ui-monospace, "SF Mono", Menlo, monospace; }
+pre { margin: 0; padding: 14px; background: var(--night); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.6 ui-monospace, "SF Mono", Menlo, monospace; }
 
 .window { border-radius: 12px; overflow: hidden; background: #eef0f7; border: 1px solid var(--rail); }
 .stage { position: sticky; top: 16px; display: grid; gap: 14px; scroll-margin-top: 8px; }
 .stage.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .stage.two .languages { display: none; }
+.stage.two .survey { height: 546px; }
 .screen { position: relative; overflow: hidden; }
 
 /* The agent's pointer, and the verdict of its test under each survey. */
 .cursor { position: absolute; left: 0; top: 0; width: 26px; height: 26px; opacity: 0; pointer-events: none; transition: translate .35s cubic-bezier(.3, .7, .3, 1), opacity .2s; filter: drop-shadow(0 2px 3px #0006); background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M3 2l19 9-8 3-4 9z' fill='%23ffcf6b' stroke='%2317213a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .cursor.on { opacity: 1; }
-.band { position: absolute; inset: auto 0 0; padding: 14px 16px; color: #fff; font: 700 22px/1.2 var(--display); }
+.band { padding: 14px 16px; color: #fff; font: 700 22px/1.2 var(--display); }
 .band:empty { display: none; }
 .band.fails { background: #a3261f; animation: rise .35s cubic-bezier(.2, 1.4, .4, 1); }
 .band.passes { background: var(--good); animation: rise .35s cubic-bezier(.2, 1.4, .4, 1); }
@@ -107,7 +109,7 @@ pre { margin: 0; padding: 14px; background: var(--night); border-radius: 8px; ov
 .languages { display: flex; gap: 6px; }
 .languages button { border: 1px solid #b6bfda; background: #fff; color: var(--ink); border-radius: 6px; padding: 4px 10px; font-size: 14px; }
 .languages button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.survey { display: block; width: 100%; height: 600px; border: 0; }
+.survey { display: block; width: 100%; height: max(600px, var(--content, 0px)); border: 0; }
 
 .how, .results, .lessons { max-width: 1288px; margin: 0 auto; padding: 64px 24px 0; }
 .lessons { padding-bottom: 72px; }
@@ -137,7 +139,10 @@ small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
 .broken { padding: 48px 24px; }
 
 @media (max-width: 980px) {
-  .hero, .table { grid-template-columns: minmax(0, 1fr); }
+  /* Each question has its own height: the page must not scroll by itself to make up for it. */
+  .table { grid-template-columns: minmax(0, 1fr); scroll-margin-top: 8px; overflow-anchor: none; }
+  .answer-now { display: block; justify-self: stretch; }
+  .showing .answer-now { display: none; }
   .hero { margin-bottom: 18px; }
   .train { flex-direction: column; gap: 14px; margin: 0 0 18px; border: 0; padding: 0; }
   .coach, .coach:last-child { padding: 8px 10px; gap: 6px; border-radius: 10px; }
@@ -145,7 +150,7 @@ small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
   .side { min-height: 0; }
   .stage { position: static; }
   .showing .stage { order: -1; }
-  .survey { height: 430px; }
+  .survey { height: max(430px, var(--content, 0px)); }
   .lessons ol { grid-template-columns: 1fr; gap: 24px; }
   .chain { grid-template-columns: 1fr 1fr; }
   .chain li:nth-child(3) { border-left: 0; }
@@ -163,7 +168,7 @@ small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
   .answers { grid-template-columns: 1fr 1fr; }
   .answer { padding: 10px 12px; font-size: 15px; }
   .stage.two { grid-template-columns: minmax(0, 1fr); }
-  .stage.two .survey { height: 300px; }
+  .stage.two .survey { height: 290px; }
   .band { padding: 8px 14px; font-size: 18px; }
   .how, .results, .lessons { padding: 44px 16px 0; }
   .lessons { padding-bottom: 48px; }

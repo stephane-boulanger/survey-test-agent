@@ -3,18 +3,22 @@
 import { CLEAN_SURVEY } from "../src/survey/survey.ts";
 import type { Lang } from "../src/survey/types.ts";
 
-/** The easy start: the first three surveys are played in this order, always with the same four answers. */
+/** The easy start, in the order it is played. */
 export const EASY = [
-  { id: "scale-ends-swapped", lead: "Take the survey like a passenger: the bug is on the second question." },
-  { id: "route-always-first", lead: "Same survey, another bug. This time, what you answer matters." },
-  { id: "french-leftover", lead: "Last easy one. The survey speaks two languages." },
+  { id: "scale-ends-swapped", lead: "Take the survey like a passenger. The bug shows up early." },
+  { id: "route-always-first", lead: "Same survey, another bug. Your answers can matter." },
+  { id: "french-leftover", lead: "Last easy one, further in. The survey speaks two languages." },
 ];
-export const ANSWERS = [
+const ANSWERS = [
   { id: "french-leftover", text: "An answer is in the wrong language" },
   { id: "scale-ends-swapped", text: "The 0 to 10 scale is upside down" },
   { id: "back-forgets", text: "Going back erases your answer" },
   { id: "route-always-first", text: "It names the wrong train" },
+  { id: "progress-drops", text: "The progress goes backwards" },
+  { id: "arrival-skippable", text: "You can skip a required question" },
 ];
+/** Four answers for each easy survey. A bug found before does not come back as a choice. */
+export const answersAt = (at: number) => ANSWERS.filter(({ id }) => !EASY.slice(0, at).some((e) => e.id === id)).slice(0, 4);
 
 /** How to get to the bug, then the question where it shows. */
 const HINTS: Record<string, [way: string, question: string]> = {

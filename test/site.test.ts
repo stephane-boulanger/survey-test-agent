@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { build, preview, type PreviewServer } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { ANSWERS, EASY, hint } from "../site/clues.ts";
+import { answersAt, EASY, hint } from "../site/clues.ts";
 import type { CaseFile, Summary } from "../site/data.ts";
 
 const { cases } = JSON.parse(readFileSync("public/data/summary.json", "utf8")) as Summary;
@@ -187,7 +187,7 @@ describe("the demo page", () => {
   test("starts with an easy survey: four answers, no list of rules, and the numbers of the README", async () => {
     await visit(async (page) => {
       await page.getByRole("heading", { name: "What is wrong here?" }).waitFor();
-      expect(await page.locator(".answer").allInnerTexts()).toEqual(ANSWERS.map((a) => a.text));
+      expect(await page.locator(".answer").allInnerTexts()).toEqual(answersAt(0).map((a) => a.text));
       expect(await page.locator(".train").isVisible()).toBe(false);
       expect(await page.getByRole("radio").count()).toBe(0);
       const readme = readFileSync("README.md", "utf8");
@@ -217,15 +217,17 @@ describe("the demo page", () => {
     await visit(async (page) => {
       for (const [i, { id }] of EASY.entries()) {
         await page.getByText(`Bug ${i + 1} of 3.`).waitFor();
-        const right = ANSWERS.find((a) => a.id === id)!.text;
+        const right = answersAt(i).find((a) => a.id === id)!.text;
         for (let tab = 0; tab < 12 && (await page.evaluate(() => document.activeElement?.textContent)) !== right; tab++) await page.keyboard.press("Tab");
         await page.keyboard.press("Enter");
         await page.getByText("Yes, you found it!").waitFor();
+        // Asking for the agent before it comes by itself does not take the win away.
+        if (i === 1) await page.getByRole("button", { name: "Watch the agent" }).click();
         // No click on "Watch the agent": it follows the right answer by itself.
         await page.getByRole("heading", { name: "You found it. So did the agent." }).waitFor({ timeout: 20_000 });
         expect(await page.locator(".band").allInnerTexts()).toEqual(["✗ Test fails", "✓ Test passes"]);
         expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("H2");
-        await expect.poll(() => page.locator("section > [role=status]").textContent()).toMatch(/^Fails on this survey\. .+ Passes on the fixed one\. /);
+        await expect.poll(() => page.locator("section > [role=status]").textContent()).toBe("Fails on this survey. Passes on the fixed one.");
         await page.keyboard.press("Tab");
         await page.keyboard.press("Enter");
       }
@@ -242,10 +244,18 @@ describe("the demo page", () => {
       await page.locator(".answer").first().waitFor();
       expect((await box(".answers")).bottom).toBeLessThan((await box(".stage")).top);
       expect((await box(".stage")).top).toBeLessThan(700);
-      for (const { id } of EASY) {
-        await page.getByRole("button", { name: ANSWERS.find((a) => a.id === id)!.text }).click();
+      // The whole question shows, down to its button, and one tap goes back to the answers.
+      const survey = page.frameLocator("iframe");
+      await survey.getByLabel("Lyon to Barcelona").click();
+      await survey.getByRole("button", { name: "Next" }).click();
+      await survey.getByLabel("10", { exact: true }).waitFor();
+      await expect.poll(() => survey.locator("html").evaluate((html) => html.scrollHeight - html.clientHeight)).toBe(0);
+      await page.getByRole("button", { name: "Seen it? Give your answer" }).click();
+      await expect.poll(async () => (await box(".side h2")).top).toBeGreaterThanOrEqual(0);
+      for (const [i, { id }] of EASY.entries()) {
+        await page.getByRole("button", { name: answersAt(i).find((a) => a.id === id)!.text }).click();
         await page.getByRole("heading", { name: "You found it. So did the agent." }).waitFor({ timeout: 20_000 });
-        expect((await box(".band.fails")).top).toBeGreaterThan(200);
+        await expect.poll(async () => (await box(".stage")).top).toBeGreaterThanOrEqual(0);
         expect((await box(".band.passes")).bottom).toBeLessThanOrEqual(844);
         await page.getByRole("button", { name: /^(Next bug|Play all 23 surveys)$/ }).click();
         await expect.poll(async () => (await box(".side h2")).top).toBeLessThan(400);
@@ -262,8 +272,12 @@ describe("the demo page", () => {
       // The page named by the hint can be read on the screen: a bug that changes its title is named in English.
       if (id === "french-meaning") expect(hint(id, 2, "fr")).toBe("Hint: look at the page “Which services did you use on board?”.");
     }
-    const rules = ANSWERS.flatMap(({ id }) => caseFile(id).breaks);
-    expect(new Set(rules).size).toBe(rules.length);
-    for (const { id } of EASY) expect(ANSWERS.map((a) => a.id)).toContain(id);
+    for (const [i, { id }] of EASY.entries()) {
+      const answers = answersAt(i);
+      expect(answers).toHaveLength(4);
+      expect(answers.map((a) => a.id)).toContain(id);
+      const others = answers.filter((a) => a.id !== id).flatMap((a) => caseFile(a.id).breaks);
+      expect(caseFile(id).breaks.filter((rule) => others.includes(rule))).toEqual([]);
+    }
   });
 });

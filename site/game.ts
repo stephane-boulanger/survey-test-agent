@@ -7,7 +7,7 @@ import { REQUIREMENTS } from "../src/survey/spec.ts";
 import type { Lang } from "../src/survey/types.ts";
 import { playwrightCode, runTest } from "../src/tester/bug-test.ts";
 import { sentence, type Expectation } from "../src/tester/expectation.ts";
-import { ANSWERS, EASY, hint } from "./clues.ts";
+import { answersAt, EASY, hint } from "./clues.ts";
 import { loadCase, type CaseFile, type CaseLine } from "./data.ts";
 import { compare, frameSurvey, load, Stopped, surveyAddress, wait, type Pace } from "./frame.ts";
 
@@ -18,7 +18,7 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 /** What the page should do, ready to follow "After 12 steps,". */
 const should = (e: Expectation) => (e.page_should === "have_selected" ? `the page should show as selected: ${e.answers.join(", ") || "nothing"}.` : lowerFirst(sentence(e)));
-const time = (seconds: number) => (seconds < 60 ? `${Math.round(seconds)} s` : `${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s`);
+const time = (seconds: number) => (seconds < 60 ? `${Math.round(seconds)}\u00a0s` : `${Math.floor(seconds / 60)}\u00a0min\u00a0${Math.floor(seconds % 60)}\u00a0s`);
 /** A long visit plays faster, so that none lasts more than about ten seconds. */
 const pause = (steps: number, longest: number, total: number) => Math.min(longest, Math.round(total / Math.max(steps, 1)));
 const short = (text: string) => (text.length > 40 ? `${text.slice(0, 40)}…` : text);
@@ -30,7 +30,7 @@ function surveyWindow(name: string, ...controls: Node[]) {
   const cursor = el("span", { class: "cursor", "aria-hidden": "true" });
   const title = el("p", { class: "window-title" });
   const band = el("p", { class: "band", "aria-hidden": "true" });
-  const node = el("div", { class: "window" }, el("div", { class: "window-bar" }, title, ...controls), el("div", { class: "screen" }, frame, cursor, band));
+  const node = el("div", { class: "window" }, el("div", { class: "window-bar" }, title, ...controls), el("div", { class: "screen" }, frame, cursor), band);
   const verdict = (passes?: boolean) => {
     band.className = `band ${passes === undefined ? "" : passes ? "passes" : "fails"}`;
     band.textContent = passes === undefined ? "" : passes ? "✓ Test passes" : "✗ Test fails";
@@ -51,7 +51,12 @@ export function game(cases: CaseLine[]) {
     { class: "train", role: "group", "aria-label": "Choose a survey" },
     ...[0, 8, 16].map((from) => el("div", { class: "coach" }, ...cases.slice(from, from + 8).map((c) => windows.get(c.id)!))),
   );
-  const table = el("div", { class: "table" }, el("div", { class: "side" }, heading, panel), stage);
+  /** On a small screen the answers are above the survey: this button under it goes back to them. */
+  const answerNow = button("Seen it? Give your answer", "first answer-now", () => {
+    table.scrollIntoView({ block: "start" });
+    heading.focus({ preventScroll: true });
+  });
+  const table = el("div", { class: "table" }, el("div", { class: "side" }, heading, panel), stage, answerNow);
 
   let file: CaseFile;
   /** The place in the easy start, or null when all the surveys are played. */
@@ -60,6 +65,8 @@ export function game(cases: CaseLine[]) {
   let looked = 0;
   let misses = 0;
   let began = 0;
+  /** What the visitor needed to find the bug, once they have. */
+  let you: { pages: number; seconds: number } | null = null;
   /** Each new action takes the next number, so whatever was still playing knows it must stop. */
   let turn = 0;
 
@@ -124,6 +131,7 @@ export function game(cases: CaseLine[]) {
     round = easy;
     looked = 0;
     misses = 0;
+    you = null;
     began = performance.now();
     live.textContent = "";
     table.classList.remove("showing");
@@ -145,17 +153,17 @@ export function game(cases: CaseLine[]) {
   /** The verdict stays long enough to be read, then the agent shows what it did with the same bug. */
   async function won(verdict: HTMLElement, text: string) {
     const mine = ++turn;
-    const you = { pages: looked, seconds: (performance.now() - began) / 1000 };
+    you ??= { pages: looked, seconds: (performance.now() - began) / 1000 };
     verdict.className = "verdict right";
     verdict.textContent = text;
     if (!file.report) return;
     await wait(1500);
-    if (turn === mine) await agent(you);
+    if (turn === mine) await agent();
   }
 
   function lookWithFour(at: number) {
     const verdict = el("div", { class: "verdict", role: "status" });
-    const answers = ANSWERS.map(({ id, text }) =>
+    const answers = answersAt(at).map(({ id, text }) =>
       button(text, "answer", (click) => {
         const chosen = click.currentTarget as HTMLElement;
         if (chosen.getAttribute("aria-disabled")) return;
@@ -200,7 +208,7 @@ export function game(cases: CaseLine[]) {
   }
 
   /** What the agent did with this survey: its visit, then its test on the survey and on the repaired one, side by side. */
-  async function agent(you?: { pages: number; seconds: number }) {
+  async function agent() {
     const mine = ++turn;
     const { report } = file;
     clearStage();
@@ -246,7 +254,7 @@ export function game(cases: CaseLine[]) {
 
     shown.title.textContent = "The agent’s visit";
     heading.textContent = "Watch the agent find it";
-    panel.replaceChildren(el("p", {}, `It read ${count(file.pages, "page")} of this survey. This is the visit where it found the bug, replayed on the real survey.`), el("div", { class: "actions" }, skip), steps);
+    panel.replaceChildren(el("p", {}, `Its own visit, not yours: it read ${count(file.pages, "page")}, and this is how it reached the bug.`), el("div", { class: "actions" }, skip), steps);
     heading.focus({ preventScroll: true });
     try {
       lang = test.lang;
@@ -280,19 +288,21 @@ export function game(cases: CaseLine[]) {
       const [here, there] = await Promise.all(
         [shown, fixed].map((w, i) => runTest(frameSurvey(w.frame, file.id, i === 1, { ...quick, cursor: pace.cursor && w.cursor }), test)),
       ) as [Awaited<ReturnType<typeof runTest>>, Awaited<ReturnType<typeof runTest>>];
+      // First where the pages differ, then the verdicts.
+      await beat(200);
+      compare(shown.frame, fixed.frame, test.expectation);
       for (const [result, w, name] of [[here, shown, "this survey"], [there, fixed, "the fixed one"]] as const) {
         if (result.outcome === "cannot_run") throw new Error(result.error);
         const passes = result.outcome === "passes";
-        await beat(passes ? 700 : 300);
+        await beat(700);
         w.verdict(passes);
-        results.append(el("p", { class: `result ${passes ? "passes" : "fails"}` }, el("b", {}, passes ? "Passes" : "Fails"), ` on ${name}. ${result.found}`));
+        results.append(el("p", { class: `result ${passes ? "passes" : "fails"}` }, el("b", {}, passes ? "Passes" : "Fails"), ` on ${name}.${passes || test.expectation.page_should === "not_show" ? "" : ` ${result.found}`}`));
       }
-      compare(shown.frame, fixed.frame, test.expectation);
       await beat(700);
     } catch (error) {
       if (error instanceof Stopped || turn !== mine) return;
       heading.textContent = "The test could not run";
-      panel.replaceChildren(el("p", {}, error instanceof Error ? error.message : String(error)), el("div", { class: "actions" }, button("Try again", "first", () => void agent(you)), next()));
+      panel.replaceChildren(el("p", {}, error instanceof Error ? error.message : String(error)), el("div", { class: "actions" }, button("Try again", "first", () => void agent()), next()));
       drawLanguages(true);
       return;
     }
@@ -303,13 +313,13 @@ export function game(cases: CaseLine[]) {
     const list = (title: string, isOpen: boolean, content: Node) => el("details", { open: isOpen }, el("summary", {}, title), content);
     heading.textContent = you ? "You found it. So did the agent." : "The agent found it";
     panel.replaceChildren(
-      el("dl", { class: "duel" }, you ? side("You", count(you.pages, "page"), time(you.seconds)) : null, side("The agent", count(line.pages, "page"), `${time(line.seconds)}, $${line.usd.toFixed(2)}`)),
+      el("dl", { class: "duel" }, you ? side("You", count(you.pages, "page"), `to spot it, in ${time(you.seconds)}`) : null, side("The agent", count(line.pages, "page"), `to test the survey, in ${time(line.seconds)}, for $${line.usd.toFixed(2)}`)),
       inWords,
       results,
       el("p", { class: "proof" }, "Only the bug makes the test fail, so the report is real."),
       el("div", { class: "actions" }, next()),
       list("The same test in Playwright", !narrow.matches && test.steps.length <= 12, el("pre", { tabindex: "0" }, el("code", {}, code))),
-      el("p", { class: "quoted" }, el("b", {}, `${report.requirement} `), REQUIREMENTS.find((r) => r.id === report.requirement)?.text),
+      el("p", { class: "quoted" }, el("b", {}, `The rule it breaks${round === null ? ` (${report.requirement})` : ""}. `), REQUIREMENTS.find((r) => r.id === report.requirement)?.text),
       el("p", { class: "quoted" }, el("b", {}, "Its report. "), report.title),
       test.steps.length ? list(test.steps.length === 1 ? "The step" : `The ${test.steps.length} steps`, false, steps) : "",
       fullLog(false),
