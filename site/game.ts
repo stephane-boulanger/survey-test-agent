@@ -65,8 +65,8 @@ export function game(cases: CaseLine[]) {
   let looked = 0;
   let misses = 0;
   let began = 0;
-  /** What the visitor needed to find the bug, once they have. */
-  let you: { pages: number; seconds: number } | null = null;
+  /** The seconds the visitor needed to find the bug, once they have. */
+  let you: number | null = null;
   /** Each new action takes the next number, so whatever was still playing knows it must stop. */
   let turn = 0;
 
@@ -153,7 +153,7 @@ export function game(cases: CaseLine[]) {
   /** The verdict stays long enough to be read, then the agent shows what it did with the same bug. */
   async function won(verdict: HTMLElement, text: string) {
     const mine = ++turn;
-    you ??= { pages: looked, seconds: (performance.now() - began) / 1000 };
+    you ??= (performance.now() - began) / 1000;
     verdict.className = "verdict right";
     verdict.textContent = text;
     if (!file.report) return;
@@ -179,7 +179,7 @@ export function game(cases: CaseLine[]) {
       }),
     );
     return [
-      el("p", { class: "round" }, `Bug ${at + 1} of ${EASY.length}. ${EASY[at]!.lead}`),
+      el("p", { class: "round" }, `Easy start, ${at + 1} of ${EASY.length}. ${EASY[at]!.lead}`),
       el("div", { class: "answers", role: "group", "aria-label": "What is wrong?" }, ...answers),
       verdict,
       el("div", { class: "actions" }, button("Watch the agent", "second", () => void agent()), button("All 23 surveys", "plain", () => void go(cases[0]!.id))),
@@ -278,7 +278,7 @@ export function game(cases: CaseLine[]) {
     fixed.title.textContent = "The survey, fixed";
     shown.title.textContent = "The survey";
     heading.textContent = "Now its test runs twice";
-    const inWords = el("p", {}, el("b", {}, "The test it wrote. "), test.steps.length ? `After ${count(test.steps.length, "step")}, ${should(test.expectation)}` : sentence(test.expectation));
+    const inWords = el("p", {}, el("b", {}, "The test. "), test.steps.length ? `After ${count(test.steps.length, "step")}, ${should(test.expectation)}` : sentence(test.expectation));
     panel.replaceChildren(inWords, el("div", { class: "actions" }, skip), results);
     stage.append(fixed.node);
     stage.classList.add("two");
@@ -290,6 +290,7 @@ export function game(cases: CaseLine[]) {
       ) as [Awaited<ReturnType<typeof runTest>>, Awaited<ReturnType<typeof runTest>>];
       // First where the pages differ, then the verdicts.
       await beat(200);
+      for (const { cursor } of [shown, fixed]) cursor.classList.remove("on");
       compare(shown.frame, fixed.frame, test.expectation);
       for (const [result, w, name] of [[here, shown, "this survey"], [there, fixed, "the fixed one"]] as const) {
         if (result.outcome === "cannot_run") throw new Error(result.error);
@@ -310,18 +311,19 @@ export function game(cases: CaseLine[]) {
     const line = cases.find((c) => c.id === file.id)!;
     const side = (who: string, main: string, more: string) => el("div", {}, el("dt", {}, who), el("dd", {}, el("b", {}, main), ` ${more}`));
     const code = playwrightCode(`${report.requirement}: ${report.title}`, test, report.used, `https://your-survey.example/?lang=${test.lang}`);
-    const list = (title: string, isOpen: boolean, content: Node) => el("details", { open: isOpen }, el("summary", {}, title), content);
-    heading.textContent = you ? "You found it. So did the agent." : "The agent found it";
+    const more = (title: string, ...content: Node[]) => el("details", {}, el("summary", {}, title), ...content);
+    heading.textContent = you !== null ? "You found it. So did the agent." : "The agent found it";
     panel.replaceChildren(
-      el("dl", { class: "duel" }, you ? side("You", count(you.pages, "page"), `to spot it, in ${time(you.seconds)}`) : null, side("The agent", count(line.pages, "page"), `to test the survey, in ${time(line.seconds)}, for $${line.usd.toFixed(2)}`)),
-      inWords,
-      results,
-      el("p", { class: "proof" }, "Only the bug makes the test fail, so the report is real."),
+      el("dl", { class: "duel" }, you !== null ? side("You", time(you), "to find this bug") : null, side("The agent", count(line.pages, "page"), `read in ${time(line.seconds)}, for $${line.usd.toFixed(2)}`)),
+      el("p", {}, el("b", {}, "The bug. "), `${file.title}.`),
+      // In the easy start, the verdicts under the two surveys are enough.
+      ...(round === null ? [results] : []),
+      el("p", { class: "proof" }, "Same steps, same check: only the bug makes the test fail."),
       el("div", { class: "actions" }, next()),
-      list("The same test in Playwright", !narrow.matches && test.steps.length <= 12, el("pre", { tabindex: "0" }, el("code", {}, code))),
+      more("The test it wrote, in Playwright", inWords, el("pre", { tabindex: "0" }, el("code", {}, code))),
       el("p", { class: "quoted" }, el("b", {}, `The rule it breaks${round === null ? ` (${report.requirement})` : ""}. `), REQUIREMENTS.find((r) => r.id === report.requirement)?.text),
       el("p", { class: "quoted" }, el("b", {}, "Its report. "), report.title),
-      test.steps.length ? list(test.steps.length === 1 ? "The step" : `The ${test.steps.length} steps`, false, steps) : "",
+      ...(test.steps.length ? [more(test.steps.length === 1 ? "The step" : `The ${test.steps.length} steps`, steps)] : []),
       fullLog(false),
     );
     drawLanguages(true);

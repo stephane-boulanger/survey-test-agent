@@ -137,7 +137,7 @@ describe("the demo page", () => {
       await page.waitForTimeout(1200);
       expect(await page.locator(".side h2").innerText()).toBe("Watch the agent find it");
       await page.getByRole("button", { name: "Skip to the result" }).click();
-      await page.getByText("The same test in Playwright").click();
+      await page.getByText("The test it wrote, in Playwright").click();
       await page.getByRole("button", { name: "Next survey" }).click();
       await page.getByRole("heading", { name: "Survey 3: what is wrong with it?" }).waitFor();
       await expect.poll(() => page.locator(".side h2").evaluate((h) => h.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
@@ -165,7 +165,7 @@ describe("the demo page", () => {
         await page.getByRole("button", { name: "Watch the agent test it" }).click();
         await page.getByRole("button", { name: "Skip to the result" }).click();
         await page.getByRole("heading", { name: "The agent found it" }).waitFor();
-        expect(await page.locator(".panel").innerText()).toMatch(/The test it wrote\. (After \d+ steps, the page|The page) should /);
+        expect(await page.locator(".panel").textContent()).toMatch(/The test\. (After \d+ steps, the page|The page) should /);
         expect(await page.getByText("The 0 steps").count()).toBe(0);
       }
     }, "?survey=1");
@@ -179,7 +179,7 @@ describe("the demo page", () => {
       expect(cut).toBe(0);
       await page.getByRole("button", { name: "Watch the agent test it" }).click();
       await page.getByRole("button", { name: "Skip to the result" }).click();
-      await page.getByText("The same test in Playwright").click();
+      await page.getByText("The test it wrote, in Playwright").click();
       expect(await tooWide()).toBe(0);
     }, "?survey=2", { viewport: { width, height: 800 } });
   });
@@ -216,7 +216,7 @@ describe("the demo page", () => {
   test("the easy start is played with the keyboard alone, up to all the surveys", async () => {
     await visit(async (page) => {
       for (const [i, { id }] of EASY.entries()) {
-        await page.getByText(`Bug ${i + 1} of 3.`).waitFor();
+        await page.getByText(`Easy start, ${i + 1} of 3.`).waitFor();
         const right = answersAt(i).find((a) => a.id === id)!.text;
         for (let tab = 0; tab < 12 && (await page.evaluate(() => document.activeElement?.textContent)) !== right; tab++) await page.keyboard.press("Tab");
         await page.keyboard.press("Enter");
@@ -234,7 +234,7 @@ describe("the demo page", () => {
       await page.getByRole("heading", { name: "Survey 1: what is wrong with it?" }).waitFor();
       expect(await page.getByRole("radio").count()).toBe(20);
       await page.getByRole("button", { name: "Back to the easy start" }).click();
-      await page.getByText("Bug 1 of 3.").waitFor();
+      await page.getByText("Easy start, 1 of 3.").waitFor();
     });
   }, 60_000);
 

@@ -6,8 +6,8 @@ import type { Lang } from "../src/survey/types.ts";
 /** The easy start, in the order it is played. */
 export const EASY = [
   { id: "scale-ends-swapped", lead: "Take the survey like a passenger. The bug shows up early." },
-  { id: "route-always-first", lead: "Same survey, another bug. Your answers can matter." },
-  { id: "french-leftover", lead: "Last easy one, further in. The survey speaks two languages." },
+  { id: "route-always-first", lead: "Same survey, another bug." },
+  { id: "french-leftover", lead: "Same survey, another bug. This one hides further in." },
 ];
 const ANSWERS = [
   { id: "french-leftover", text: "An answer is in the wrong language" },
