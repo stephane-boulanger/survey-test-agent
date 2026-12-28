@@ -10,7 +10,7 @@ It takes the survey in a real browser, like a customer would, and writes a faili
 
 [**Play the demo**](https://stephane-boulanger.github.io/survey-test-agent/) and try to spot the bug before the agent does.
 
-![The agent takes the survey, reports the bug, then its test fails on the survey and passes once the bug is fixed](docs/demo.gif)
+![A visitor finds the bug, the agent shows how it got there, then its test fails on the survey and passes on the fixed one](docs/demo.gif)
 
 ## Why I built it
 
