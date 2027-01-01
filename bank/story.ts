@@ -26,7 +26,7 @@ interface Run {
 }
 const run = JSON.parse(readFileSync("bank/runs/claude-haiku-5-5-1.json", "utf8")) as Run;
 const FOLDER = "public/bank";
-const SIZES = { wide: { width: 720, height: 440 }, phone: { width: 400, height: 340 } };
+const SIZES = { wide: { width: 720, height: 440 }, phone: { width: 440, height: 408 } };
 type Size = keyof typeof SIZES;
 const before = rowsOf(SURVEY_WITH_BUGS);
 const SIDS = { before: 300980, after: 300990 };
@@ -116,8 +116,20 @@ async function shoot(sid: number, test: BugTest, name: string, at: number | null
           return [left, top, width, height] as [number, number, number, number];
         });
       };
-      const [, top, , tall] = await rect();
-      if (top < 0 || top + tall > SIZE.height) await page.evaluate((y) => scrollBy({ top: y, behavior: "instant" }), Math.min(top - 8, top + tall - SIZE.height + 24));
+      const [, first, , tall] = await rect();
+      const bottom = first + tall;
+      // Answers mean little without their question: show both when the picture is tall enough.
+      const [question, bar] = await page.evaluate(
+        ([a, b]) => {
+          const around = [...document.querySelectorAll(".question-container")].find((e) => e.getBoundingClientRect().top <= a! && e.getBoundingClientRect().bottom >= b!);
+          // LimeSurvey keeps a bar at the top of the window, over the page.
+          const over = [...document.querySelectorAll("body *")].filter((e) => ["fixed", "sticky"].includes(getComputedStyle(e).position) && e.getBoundingClientRect().top <= 0 && e.getBoundingClientRect().height < 100);
+          return [around?.querySelector(".ls-label-question")?.getBoundingClientRect().top ?? a!, Math.max(0, ...over.map((e) => e.getBoundingClientRect().bottom))] as const;
+        },
+        [first, bottom],
+      );
+      const top = bar + bottom - question + 12 <= SIZE.height ? Math.min(first, question) : first;
+      if (top < 0 || bottom > SIZE.height) await page.evaluate((y) => scrollBy({ top: y, behavior: "instant" }), Math.min(top - bar - 4, bottom - SIZE.height + 24));
       const [x, y, w, h] = await rect();
       const file = keep(size, await webp(await page.screenshot()));
       shots.push({ file, box: [x / SIZE.width, y / SIZE.height, w / SIZE.width, h / SIZE.height].map((n) => Math.round(Math.min(1, Math.max(0, n)) * 1e4) / 1e4) as Rect });
