@@ -70,11 +70,12 @@ function screen() {
       picture.alt = `A LimeSurvey page. ${found}`;
       place(mark, shot.box);
       mark.className = `mark ${verdict === "passes" ? "good" : ""}`;
-      mark.hidden = false;
+      // What is missing has no place on the page: a frame around the rest would accuse the wrong question.
+      mark.hidden = missing !== null;
       cursor.classList.remove("on");
       band.className = `band ${verdict ?? ""}`;
       band.textContent = verdict === "fails" ? "✗ Test fails" : verdict === "passes" ? "✓ Same test passes" : "";
-      note.textContent = missing ? `Missing: “${missing}”` : "";
+      note.textContent = missing ? `Not shown: “${missing}”` : "";
       note.hidden = !missing;
     },
   };
@@ -157,7 +158,7 @@ export function storyPlayer(story: Story) {
         fact(`$${story.usd.toFixed(2)}`, `and ${clock(story.seconds)} of ${model}`),
       ),
       el("ol", { class: "list" }, ...bugs.map((b) => el("li", {}, b.title))),
-      el("details", {}, el("summary", {}, "How it explains each correction"), el("ol", { class: "list" }, ...bugs.map((b) => el("li", {}, b.fixed ? b.explanation : "Not corrected.")))),
+      el("details", {}, el("summary", {}, "How it explains each correction, in its own words"), el("ol", { class: "list" }, ...bugs.map((b) => el("li", {}, b.fixed ? b.explanation : "Not corrected.")))),
     );
     controls.replaceChildren(button("↻ Watch again", "first", () => void play()));
   }
@@ -199,7 +200,7 @@ export function storyPlayer(story: Story) {
     show("The agent takes the survey", el("p", {}, first ? "It answers like a customer would, and compares every page with the rules." : bug.lang === "fr" ? "Now in French." : "It goes on, with other answers."));
     for (const [n, step] of steps.entries()) {
       view.page(name, pick(bug.before)[n]!, say(step));
-      await wait(Math.min(first ? 1100 : 700, 6500 / steps.length));
+      await wait(Math.min(1500, (first ? 6500 : 5000) / steps.length));
     }
     const today = el("p", {}, el("b", {}, "Today: "), bug.found);
     const said = el("p", { class: "said" }, bug.title);
@@ -211,7 +212,7 @@ export function storyPlayer(story: Story) {
     }
     chapter(2);
     view.end(name, pick(bug.before).at(-1)!, "fails", bug.found, bug.missing);
-    if (first) show("It writes a test, and code runs it", el("p", {}, `${steps.length === 1 ? "One step" : `${steps.length} steps`} from the first page, in a fresh browser. Then:`), el("p", { class: "expects" }, bug.expects), today);
+    if (first) show("It writes a test, and code runs it", el("p", { class: "path" }, `${steps.length === 1 ? "One step" : `${steps.length} steps`} from the first page, in a fresh browser. Then:`), el("p", { class: "expects" }, bug.expects), today);
     else show("Another bug, and the test that proves it", said, el("p", { class: "expects" }, bug.expects), today);
     await wait(first ? 5000 : 4500);
     chapter(3);
@@ -220,7 +221,7 @@ export function storyPlayer(story: Story) {
       await wait(4000);
       return;
     }
-    show("It corrects the survey file", ...bug.rejected.map((why) => el("p", { class: "sent-back" }, `A first proposal was sent back: ${why === "broke something" ? "it broke another test" : why}.`)), ...bug.diffs.map(diff), el("p", { class: "words" }, el("b", {}, "In its words: "), bug.explanation));
+    show("It corrects the survey file", ...bug.rejected.map((why) => el("p", { class: "sent-back" }, `A first proposal was sent back: ${why === "broke something" ? "it broke another test" : why}.`)), ...bug.diffs.map(diff));
     await wait(first ? 6000 : 4200);
     chapter(4);
     show("Same test, on the corrected survey", el("p", {}, "The correction is now in LimeSurvey. Code runs the same steps again."));
@@ -230,7 +231,7 @@ export function storyPlayer(story: Story) {
     }
     view.end("Survey, corrected", pick(bug.after).at(-1)!, "passes", "");
     const { before, after, of } = bug.passing;
-    show("It passes, and nothing else broke", el("p", {}, `The whole series runs again: ${of} tests written from the rules before any bug was planted. This bug had made ${after - before === 1 ? "one" : after - before} of them fail.`), el("p", { class: "series" }, el("b", {}, `${before} → ${after}`), ` of ${of} pass`), el("progress", { max: String(of), value: String(after), "aria-label": "Tests that pass" }));
+    show("It passes, and nothing else broke", el("p", { class: "series" }, el("b", {}, `${before} → ${after}`), ` of ${of} pass`), el("progress", { max: String(of), value: String(after), "aria-label": "Tests that pass" }), el("p", {}, `${of} tests, written from the rules before any bug was planted. This bug had made ${after - before === 1 ? "one" : after - before} of them fail.`));
     await wait(first ? 4000 : 2400);
   }
 

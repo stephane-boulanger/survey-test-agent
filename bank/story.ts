@@ -26,7 +26,7 @@ interface Run {
 }
 const run = JSON.parse(readFileSync("bank/runs/claude-haiku-5-5-1.json", "utf8")) as Run;
 const FOLDER = "public/bank";
-const SIZES = { wide: { width: 720, height: 440 }, phone: { width: 360, height: 280 } };
+const SIZES = { wide: { width: 720, height: 440 }, phone: { width: 400, height: 340 } };
 type Size = keyof typeof SIZES;
 const before = rowsOf(SURVEY_WITH_BUGS);
 const SIDS = { before: 300980, after: 300990 };
@@ -75,6 +75,9 @@ const looksAt = (page: Page, test: BugTest, at: number | null) => {
         if (label >= 0) [all, place] = [[labels[label]!], label];
       }
       if (!all.length) all = [document.querySelector("main") ?? document.body];
+      // A message over the page is what the test ends on.
+      const message = [...document.querySelectorAll(".modal-content, [role=alertdialog]")].find(shown);
+      if (message) all = [message];
       const boxes = all.map((e) => e.getBoundingClientRect());
       const isAnswer = all.some((e) => e.matches("label"));
       const left = Math.max(8, Math.min(...boxes.map((b) => b.left)) - (isAnswer ? 30 : 0));

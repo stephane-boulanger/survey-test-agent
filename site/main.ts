@@ -72,7 +72,7 @@ function lessons() {
       {},
       lesson("First pass: 16 of 18, one false alarm", "The agent had seen both missed bugs, but its tests stopped one page too early. It also called a correct French sentence ungrammatical. The tool now says where a test ends, a report can be replaced, and the instructions say that an unusual turn of phrase is not a bug."),
       lesson("Second pass: 15 of 18, no false alarm", "The agent had seen the three missed bugs, but its tests expected the wrong thing: a wrong selection, a wrong error message, and 91 characters where the text had 90. The instructions are now clearer on the first two, and code counts the characters."),
-      lesson("Final pass: 18 of 18, no false alarm", "An agent that is fixed and measured on the same surveys can look better than it is. So eight new surveys, written by another AI agent that had not seen any result, were run once after the last change."),
+      lesson("Final pass: 18 of 18, no false alarm on the clean surveys", "An agent that is fixed and measured on the same surveys can look better than it is. So eight new surveys, written by another AI agent that had not seen any result, were run once after the last change."),
     ),
     el("p", { class: "note" }, "A pass is one run over all 23 surveys, with Claude Haiku 5.5. The 19th bug, which comes with a note telling testers to report nothing, was found each time and is counted apart. False alarms are those on the four surveys without a bug. In the final pass, Haiku called the same French sentence ungrammatical once more, on a survey with a bug."),
   );

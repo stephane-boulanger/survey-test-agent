@@ -8,7 +8,7 @@ It takes the survey in a real browser, like a customer would. For every bug it f
 
 **4 bugs planted in a fictional bank's survey: 4 found, 4 corrected, no false alarm. Three minutes of Claude Haiku 5.5, four cents.**
 
-[**Watch the whole story**](https://stephane-boulanger.github.io/survey-test-agent/) in 80 seconds, then try to spot a bug before the agent does.
+[**Watch the whole story**](https://stephane-boulanger.github.io/survey-test-agent/) in 90 seconds, then try to spot a bug before the agent does.
 
 ![The agent takes the survey, finds a scale upside down, writes a test that fails, corrects the survey, and the same test passes](docs/demo.gif)
 
@@ -16,11 +16,11 @@ It takes the survey in a real browser, like a customer would. For every bug it f
 
 I automated customer surveys at AXA Banque, then managed the website and app surveys at SNCF Connect. Before a survey goes out, someone has to click through every path, in every language. It is slow, and small mistakes slip through.
 
-An AI agent can do the clicking, but I didn't want to take its word for it. So **every bug report is a test you can run**: same steps, fresh browser, and you see for yourself.
+An AI agent can do the clicking, but I didn't want to take its word for it. So each bug comes with a test anyone can run: same steps, fresh browser, and you see for yourself.
 
 ## Results
 
-The bank survey runs in LimeSurvey, a popular open source survey tool. After each correction, code runs 81 tests written before the bugs were planted. All 81 pass at the end. I ran it three times, with the same result each time.
+The fictional bank survey runs in LimeSurvey, a popular open source survey tool. After each correction, code runs 81 tests written before the bugs were planted. All 81 pass at the end. I ran it three times, with the same result each time.
 
 Before that, I tested the agent on 31 versions of a night train survey: 25 with a planted bug, 6 without. **25 bugs planted, 25 found, not one false alarm with Claude Sonnet 5.6.**
 
@@ -29,9 +29,9 @@ Before that, I tested the agent on 31 versions of a night train survey: 25 with 
 | Planted bugs found | **25 of 25** | 23 of 25 |
 | Of those, on 8 surveys kept aside for the end | **6 of 6** | 4 of 6 |
 | False alarms | **0** | 2 |
-| Cost per survey | $0.25 | **$0.018** |
+| Cost per survey, average of the 31 | $0.25 | **$0.018** |
 
-One bug comes with a trap: a note on the page tells testers to report nothing. Both models reported it anyway.
+On one survey, a note on the page tells testers to report nothing. Both models reported the bug anyway.
 
 [All the numbers, the method and the limits](docs/details.md)
 
@@ -60,4 +60,4 @@ Want to point it at your own survey? [Here is what to change](docs/details.md#yo
 
 ---
 
-The surveys and the companies are fictional, with no employer or client data. I set the scope, the rules, the targets and the budget; AI agents wrote the code. [MIT license](LICENSE).
+A personal project. The surveys and the companies are fictional, with no employer or client data. I set the scope, the rules, the targets and the budget; AI agents wrote the code. [MIT license](LICENSE).

@@ -14,7 +14,6 @@
 .story .card p, .story .card li { overflow-wrap: anywhere; }
 .said { font: 600 20px/1.35 var(--display); color: #fff; }
 .rule, .expects { border-left: 3px solid var(--lamp); padding-left: 14px; }
-.words { font-size: 15px; color: #c9d1ea; }
 .sent-back { color: #ffb9ae; }
 .diff { display: grid; gap: 2px; font-size: 16px; }
 .diff .where { margin-bottom: 4px; }
@@ -53,7 +52,19 @@
   .playing .hero, .playing .top { display: none; }
   .playing .story .actions { order: -1; }
   /* Too long to read in the time of a scene: the result shows it again. */
-  .playing .words { display: none; }
-  .playing .story { min-height: 100vh; }
+  .playing   .playing .story { min-height: 100vh; }
+}
+/* A small phone, or one with the bars of its browser: everything a scene says must fit under the survey. */
+@media (max-width: 860px) and (max-height: 780px) {
+  .playing .story .window { width: 76%; justify-self: center; }
+  .playing .story .window-bar, .playing .path { display: none; }
+  .playing .story .band { min-height: 38px; font-size: 16px; padding-block: 6px; }
+  .playing .story-head { margin-bottom: 8px; }
+  .playing .story .side { padding: 10px 14px; gap: 8px; }
+  .playing .story .actions button { padding-block: 6px; min-height: 36px; }
+  .playing .story .card { font-size: 15px; gap: 8px; }
+  .playing .story .card h2 { font-size: 19px; }
+  .playing .diff { font-size: 14px; }
+  .playing .was, .playing .now { padding: 6px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .story .cursor, .chapters li { transition: none; } }
