@@ -83,7 +83,7 @@ function pageWindow(title: string, fails: boolean) {
 export function limeSurvey({ tool, surveys, usd, tried, toTry, bugs }: Replay) {
   const here = pageWindow("With the bug", true);
   const there = pageWindow("Bug fixed", false);
-  const stage = el("div", { class: "stage two" }, here.node, there.node);
+  const stage = el("div", { class: "stage two" }, here.node, el("p", { class: "then" }, "Same steps, with the bug fixed ↓"), there.node);
   const top = el("div", { class: "real-panel" });
   const more = el("div", { class: "real-panel more" });
   const status = el("p", { class: "visually-hidden", role: "status" });
@@ -106,7 +106,7 @@ export function limeSurvey({ tool, surveys, usd, tried, toTry, bugs }: Replay) {
     const play = button(`Replay its ${report.test.steps.length} steps`, "first", () => void replay(bug, play, steps));
     top.replaceChildren(el("p", { class: "look" }, LOOK[bug.id]), play);
     more.replaceChildren(
-      el("p", {}, el("b", {}, "The agent’s report. "), `${report.title}.`),
+      el("p", {}, el("b", {}, "The agent’s report. "), `“${report.title}.”`),
       el("p", {}, el("b", {}, "The rule. "), REQUIREMENTS.find((r) => r.id === report.requirement)?.text),
       ...(bug.notTried.length ? [el("p", { class: "skipped" }, el("b", {}, "What it skipped here: "), `${bug.notTried.join("; ")}. The code reminded it twice, and it still stopped without trying.`)] : []),
       steps,
@@ -145,18 +145,22 @@ export function limeSurvey({ tool, surveys, usd, tried, toTry, bugs }: Replay) {
     play.textContent = "Play it again";
   }
 
-  const fact = (main: string, more: string) => el("li", {}, el("b", {}, main), ` ${more}`);
+  const fact = (main: string, ...more: (Node | string)[]) => el("li", {}, el("b", {}, main), " ", ...more);
+  const skipped = button("See the one it skipped", "see", () => {
+    show(bugs.find((b) => b.notTried.length)!);
+    more.querySelector(".skipped")!.scrollIntoView({ block: "center" });
+  });
   show(bugs.find((b) => b.id === ORDER[0])!);
   return el(
     "section",
     { class: "real", id: "limesurvey", "aria-labelledby": "real" },
     el("h2", { id: "real" }, "It works on LimeSurvey too"),
-    el("p", { class: "lead" }, el("a", { href: "https://www.limesurvey.org" }, "LimeSurvey"), ` is a real, open source survey tool. I rebuilt my fictional survey in it, planted ${bugs.length} bugs, and sent the agent in with Claude Haiku 5.5.`),
-    el("ul", { class: "facts" }, fact(`${bugs.length} of ${bugs.length}`, "bugs found"), fact("0", "false alarms"), fact(`$${usd.toFixed(2)}`, `for all ${surveys} versions`), fact(`${tried} of ${toTry}`, "planned checks done")),
+    el("p", { class: "lead" }, el("a", { href: "https://www.limesurvey.org" }, "LimeSurvey"), ` is a real, open source survey tool. I rebuilt my fictional survey in it, planted ${bugs.length} bugs, and sent the agent in with Claude Haiku 5.5. Every page you see below is a real LimeSurvey page.`),
+    el("ul", { class: "facts" }, fact(`${bugs.length} of ${bugs.length}`, "bugs found"), fact("0", "false alarms"), fact(`$${usd.toFixed(2)}`, `for ${surveys} versions, ${bugs.length} with a bug`), fact(`${tried} of ${toTry}`, "planned checks done. ", skipped)),
     el("div", { class: "tabs", role: "group", "aria-label": "Choose a bug" }, ...tabs),
     el("div", { class: "real-table" }, top, stage, more),
     status,
-    el("p", { class: "note" }, `These are pictures of real ${tool} pages, taken while the agent’s own tests ran on them again. LimeSurvey is a trademark of LimeSurvey GmbH, which has no part in this project.`),
+    el("p", { class: "note" }, `The pages are pictures of ${tool}, taken while the agent’s own tests ran on them again. LimeSurvey is a trademark of LimeSurvey GmbH, which has no part in this project.`),
   );
 }
 

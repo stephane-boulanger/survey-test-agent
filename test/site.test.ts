@@ -323,7 +323,7 @@ describe("the agent on LimeSurvey", () => {
     await visit(async (page) => {
       const section = page.locator("#limesurvey");
       expect(await section.locator(".facts").innerText()).toContain("187 of 188");
-      await section.getByRole("button", { name: "A scale upside down" }).click();
+      await section.getByRole("button", { name: "See the one it skipped" }).click();
       expect(await section.locator(".skipped").innerText()).toContain("no answer to “How satisfied were you with this service: Bike space?”");
     });
   });

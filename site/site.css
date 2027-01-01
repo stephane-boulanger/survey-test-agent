@@ -113,7 +113,7 @@ pre { margin: 0; padding: 14px; background: var(--night); border-radius: 8px; wh
 .survey { display: block; width: 100%; height: max(600px, var(--content, 0px)); border: 0; }
 
 /* The agent on LimeSurvey: pictures of the real pages, with the pointer and the verdict drawn over them. */
-.real { scroll-margin-top: 0; }
+#limesurvey { padding-top: 40px; }
 .real h2 { margin-bottom: 10px; }
 .real .lead { margin-bottom: 16px; }
 .real a { color: var(--blue); }
@@ -129,7 +129,12 @@ pre { margin: 0; padding: 14px; background: var(--night); border-radius: 8px; wh
 .real-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .look { font: 600 21px/1.35 var(--display); text-wrap: balance; }
 .skipped { border-left: 3px solid #e0a92e; padding-left: 12px; }
-.real .stage { position: static; max-width: 760px; }
+/* As wide as the height of the screen allows, so that both verdicts show without scrolling. */
+.real .stage { position: static; max-width: clamp(540px, 133vh - 500px, 760px); }
+.real .lead { max-width: 92ch; }
+.real .steps { max-height: 218px; }
+.then { display: none; }
+.see { background: none; border: 0; padding: 0; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
 .real .window { border-color: var(--line); background: var(--paper); }
 .real .tool { font-size: 14px; color: var(--soft); }
 .real .screen img { display: block; width: 100%; height: auto; }
@@ -202,7 +207,8 @@ small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
   .real, .how, .results, .lessons { padding: 44px 16px 0; }
   .lessons { padding-bottom: 48px; }
   .real .stage { max-width: 360px; }
-  .real .playing .fixed { display: none; }
+  .real .playing .fixed, .real .playing .then { display: none; }
+  .then { display: block; text-align: center; font-weight: 600; }
   .facts { display: grid; grid-template-columns: 1fr 1fr; }
   .tabs { display: grid; }
 }
