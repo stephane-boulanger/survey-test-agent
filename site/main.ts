@@ -1,6 +1,7 @@
 import { el } from "../src/dom.ts";
 import { loadSummary, type CaseLine, type ModelResult, type Summary } from "./data.ts";
 import { game } from "./game.ts";
+import { limeSurvey, loadReplay } from "./limesurvey.ts";
 
 const REPO = "https://github.com/stephane-boulanger/survey-test-agent";
 const NAMES: Record<string, string> = { "claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-6": "Claude Sonnet 5.6" };
@@ -79,7 +80,7 @@ function lessons() {
 
 async function start() {
   const page = document.querySelector("#page")!;
-  const summary = await loadSummary();
+  const [summary, replay] = await Promise.all([loadSummary(), loadReplay()]);
   const play = game(summary.cases);
   const { bugs, found, falseAlarms } = all(summary.models[0]!, summary.cases);
   page.replaceChildren(
@@ -90,9 +91,10 @@ async function start() {
       el(
         "div",
         { class: "night" },
-        el("div", { class: "hero" }, el("h1", {}, "Find the bug before the agent does"), el("p", {}, "This AI agent takes a survey like a customer would. ", el("b", {}, `${bugs} bugs planted, ${found} found, ${falseAlarms || "no"} false alarm${falseAlarms > 1 ? "s" : ""}`), ` with ${name(summary.chosen)}. Your turn.`)),
+        el("div", { class: "hero" }, el("h1", {}, "Find the bug before the agent does"), el("p", {}, "This AI agent takes a survey like a customer would. ", el("b", {}, `${bugs} bugs planted, ${found} found, ${falseAlarms || "no"} false alarm${falseAlarms > 1 ? "s" : ""}`), ` with ${name(summary.chosen)}. Your turn, or `, link("#limesurvey", "see it on LimeSurvey"), ".")),
         play.node,
       ),
+      limeSurvey(replay),
       how(),
       results(summary),
       lessons(),
@@ -102,6 +104,8 @@ async function start() {
   const asked = new URLSearchParams(location.search).get("survey");
   const survey = summary.cases.find((c) => String(c.number) === asked);
   await (survey ? play.open(survey.id) : play.easy());
+  // The sections are written by this script: the browser could not go to one of them by itself.
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 
 start().catch((error: unknown) => {

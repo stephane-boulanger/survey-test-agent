@@ -31,7 +31,7 @@ I tested it on a fictional night train survey, in English and French, with 19 ru
 
 One bug comes with a trap: a note on the page tells testers to report nothing. Both models reported it anyway.
 
-I also rebuilt the survey in LimeSurvey, a popular open source tool, and planted 3 bugs. Haiku found all 3, with no false alarm, for ten cents in total.
+I also rebuilt the survey in LimeSurvey, a popular open source tool, and planted 3 bugs. Haiku found all 3, with no false alarm, for ten cents in total. [Watch it there](https://stephane-boulanger.github.io/survey-test-agent/#limesurvey).
 
 [All the numbers, the method and the limits](docs/details.md)
 

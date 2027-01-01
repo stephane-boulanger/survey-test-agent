@@ -23,6 +23,7 @@ footer a, .broken a { color: var(--blue); }
 h1 { font-size: clamp(32px, 3.6vw, 46px); font-weight: 700; letter-spacing: -.02em; }
 .hero p { color: #c9d1ea; font-size: 18px; }
 .hero b { color: #fff; }
+.hero a { color: var(--lamp); }
 
 /* The train: one window per survey. */
 .train { display: flex; gap: 6px; margin: 0 0 22px; padding-bottom: 9px; border-bottom: 2px solid var(--rail); }
@@ -111,9 +112,36 @@ pre { margin: 0; padding: 14px; background: var(--night); border-radius: 8px; wh
 .languages button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .survey { display: block; width: 100%; height: max(600px, var(--content, 0px)); border: 0; }
 
-.how, .results, .lessons { max-width: 1288px; margin: 0 auto; padding: 64px 24px 0; }
+/* The agent on LimeSurvey: pictures of the real pages, with the pointer and the verdict drawn over them. */
+.real { scroll-margin-top: 0; }
+.real h2 { margin-bottom: 10px; }
+.real .lead { margin-bottom: 16px; }
+.real a { color: var(--blue); }
+.facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0 0 22px; padding: 0; color: var(--soft); }
+.facts b { font: 700 24px/1.2 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 2px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.tabs button { border: 1px solid #b6bfda; background: var(--paper); color: var(--ink); border-radius: 8px; padding: 10px 16px; font-weight: 600; }
+.tabs button:hover { border-color: var(--ink); }
+.tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.real :focus-visible { outline-color: var(--blue); }
+.real-table { display: grid; grid-template-columns: minmax(280px, 4fr) minmax(0, 7fr); gap: 14px 32px; align-items: start; grid-template-rows: auto 1fr; }
+.real .stage { grid-column: 2; grid-row: 1 / 3; }
+.real-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.look { font: 600 21px/1.35 var(--display); text-wrap: balance; }
+.skipped { border-left: 3px solid #e0a92e; padding-left: 12px; }
+.real .stage { position: static; max-width: 760px; }
+.real .window { border-color: var(--line); background: var(--paper); }
+.real .tool { font-size: 14px; color: var(--soft); }
+.real .screen img { display: block; width: 100%; height: auto; }
+.real .cursor { transition: left .35s cubic-bezier(.3, .7, .3, 1), top .35s cubic-bezier(.3, .7, .3, 1), opacity .2s; }
+.real .band { min-height: 54px; display: flex; align-items: center; }
+.real .band:not(.fails, .passes) { color: var(--ink); font-size: 16px; }
+.mark { position: absolute; border-radius: 4px; outline: 3px solid #d0342c; outline-offset: 2px; }
+.mark.good { outline-color: #1f8a57; }
+
+.real, .how, .results, .lessons { max-width: 1288px; margin: 0 auto; padding: 64px 24px 0; }
 .lessons { padding-bottom: 72px; }
-.how h2, .results h2, .lessons h2 { font-size: clamp(25px, 3vw, 34px); letter-spacing: -.01em; margin-bottom: 20px; }
+.real h2, .how h2, .results h2, .lessons h2 { font-size: clamp(25px, 3vw, 34px); letter-spacing: -.01em; margin-bottom: 20px; }
 .chain { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .chain li { padding: 22px; border-left: 1px solid var(--line); }
 .chain li:first-child { border-left: 0; }
@@ -151,6 +179,8 @@ small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
   .showing .stage { order: -1; }
   .survey { height: max(430px, var(--content, 0px)); }
   .lessons ol { grid-template-columns: 1fr; gap: 24px; }
+  .real-table { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 20px; }
+  .real .stage { grid-column: auto; grid-row: auto; scroll-margin-top: 8px; }
   .chain { grid-template-columns: 1fr 1fr; }
   .chain li:nth-child(3) { border-left: 0; }
   .chain li:nth-child(n + 3) { border-top: 1px solid var(--line); }
@@ -169,7 +199,11 @@ small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
   .stage.two { grid-template-columns: minmax(0, 1fr); }
   .stage.two .survey { height: 290px; }
   .band { padding: 8px 14px; font-size: 18px; }
-  .how, .results, .lessons { padding: 44px 16px 0; }
+  .real, .how, .results, .lessons { padding: 44px 16px 0; }
   .lessons { padding-bottom: 48px; }
+  .real .stage { max-width: 360px; }
+  .real .playing .fixed { display: none; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; }
+  .tabs { display: grid; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .train button, .answer, .cursor { transition: none; } .band.fails, .band.passes { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .train button, .answer, .cursor, .real .cursor { transition: none; } .band.fails, .band.passes { animation: none; } }

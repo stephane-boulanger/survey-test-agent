@@ -8,6 +8,7 @@ import { build, preview, type PreviewServer } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { answersAt, EASY, hint } from "../site/clues.ts";
 import type { CaseFile, Summary } from "../site/data.ts";
+import type { Replay } from "../site/limesurvey.ts";
 
 const { cases } = JSON.parse(readFileSync("public/data/summary.json", "utf8")) as Summary;
 const caseFile = (id: string) => JSON.parse(readFileSync(`public/data/${id}.json`, "utf8")) as CaseFile;
@@ -74,7 +75,7 @@ describe("the demo page", () => {
       await page.getByRole("button", { name: /^Survey 4,/ }).click();
       await page.getByRole("heading", { name: "Survey 4: what is wrong with it?" }).waitFor();
       await page.waitForTimeout(1200);
-      expect(await page.locator(".window-title").innerText()).toBe("Your visit");
+      expect(await page.locator("#game .window-title").innerText()).toBe("Your visit");
       expect(await page.locator(".score").innerText()).toContain("Pages you read: 1 ·");
     }, "?survey=1");
   });
@@ -225,9 +226,9 @@ describe("the demo page", () => {
         if (i === 1) await page.getByRole("button", { name: "Watch the agent" }).click();
         // No click on "Watch the agent": it follows the right answer by itself.
         await page.getByRole("heading", { name: "You found it. So did the agent." }).waitFor({ timeout: 20_000 });
-        expect(await page.locator(".band").allInnerTexts()).toEqual(["✗ Test fails", "✓ Test passes"]);
+        expect(await page.locator("#game .band").allInnerTexts()).toEqual(["✗ Test fails", "✓ Test passes"]);
         expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("H2");
-        await expect.poll(() => page.locator("section > [role=status]").textContent()).toBe("Fails on this survey. Passes on the fixed one.");
+        await expect.poll(() => page.locator("#game > [role=status]").textContent()).toBe("Fails on this survey. Passes on the fixed one.");
         await page.keyboard.press("Tab");
         await page.keyboard.press("Enter");
       }
@@ -279,5 +280,69 @@ describe("the demo page", () => {
       const others = answers.filter((a) => a.id !== id).flatMap((a) => caseFile(a.id).breaks);
       expect(caseFile(id).breaks.filter((rule) => others.includes(rule))).toEqual([]);
     }
+  });
+});
+
+describe("the agent on LimeSurvey", () => {
+  const replay = JSON.parse(readFileSync("public/limesurvey/replay.json", "utf8")) as Replay;
+
+  test("every step has its picture, on the survey with the bug and on the fixed one", () => {
+    expect(replay.bugs.map((b) => b.id).sort()).toEqual(["bike-scale-reversed", "french-leftover", "informed-too-early"]);
+    for (const { report, bug, fixed } of replay.bugs) {
+      expect(bug).toHaveLength(report.test.steps.length + 1);
+      expect(fixed).toHaveLength(report.test.steps.length + 1);
+      for (const { file, box } of [...bug, ...fixed]) {
+        expect(readFileSync(`public/limesurvey/${file}`).subarray(8, 12).toString()).toBe("WEBP");
+        expect(box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= 1 && box[1] + box[3] <= 1).toBe(true);
+      }
+    }
+  });
+
+  test.concurrent.for([["An answer left in English", "french-leftover"], ["A question asked too soon", "informed-too-early"], ["A scale upside down", "bike-scale-reversed"]] as const)("replays: %s", { timeout: 40_000 }, async ([name, id]) => {
+    const { report, notTried } = replay.bugs.find((b) => b.id === id)!;
+    await visit(async (page) => {
+      // The page needs nothing but its own files: no key, and no LimeSurvey server.
+      const asked: string[] = [];
+      page.on("request", (r) => asked.push(r.url()));
+      const section = page.locator("#limesurvey");
+      const bands = () => section.locator(".band").allInnerTexts();
+      await section.getByRole("button", { name }).click();
+      await expect.poll(bands).toEqual(["✗ Test fails", "✓ Test passes"]);
+      await section.getByRole("button", { name: /^Replay its/ }).click();
+      await expect.poll(async () => (await bands())[0]).toMatch(/^1\. /);
+      await section.getByRole("button", { name: "Play it again" }).waitFor({ timeout: 25_000 });
+      expect(await bands()).toEqual(["✗ Test fails", "✓ Test passes"]);
+      expect(await section.locator(".steps li").count()).toBe(report.test.steps.length);
+      expect(await section.locator("img").evaluateAll((all) => (all as HTMLImageElement[]).every((i) => i.naturalWidth > 0))).toBe(true);
+      expect(await section.locator(".skipped").count()).toBe(notTried.length);
+      expect(asked.filter((url) => !url.startsWith(address))).toEqual([]);
+    });
+  });
+
+  test("says what the agent did not try", async () => {
+    await visit(async (page) => {
+      const section = page.locator("#limesurvey");
+      expect(await section.locator(".facts").innerText()).toContain("187 of 188");
+      await section.getByRole("button", { name: "A scale upside down" }).click();
+      expect(await section.locator(".skipped").innerText()).toContain("no answer to “How satisfied were you with this service: Bike space?”");
+    });
+  });
+
+  test("a link goes straight to it", async () => {
+    await visit(async (page) => {
+      await expect.poll(() => page.evaluate(() => Math.round(document.querySelector("#limesurvey")?.getBoundingClientRect().top ?? 999))).toBeLessThan(20);
+    }, "#limesurvey");
+  });
+
+  test("another bug stops the replay", async () => {
+    await visit(async (page) => {
+      const section = page.locator("#limesurvey");
+      await section.getByRole("button", { name: /^Replay its/ }).click();
+      await section.locator(".steps li").nth(1).waitFor();
+      await section.getByRole("button", { name: "A scale upside down" }).click();
+      await page.waitForTimeout(1500);
+      expect(await section.locator(".band").allInnerTexts()).toEqual(["✗ Test fails", "✓ Test passes"]);
+      expect(await section.locator(".steps li").count()).toBe(0);
+    });
   });
 });

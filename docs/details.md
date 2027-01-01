@@ -37,6 +37,8 @@ An agent that is fixed and measured on the same surveys can look better than it 
 
 The same fictional survey was rebuilt in LimeSurvey 7.15.1, an open source survey tool, with one rule reworded for that tool: one clean copy and three copies with a bug. Claude Haiku 5.5 tested each one once. It found the 3 bugs under the right rule, with no false alarm, for $0.10 in total. It left one thing on the list untried. The three bugs were already among the 18 above. That trial had its own small browser driver, which is not in this repository.
 
+The demo page shows it in pictures. The three tests from that run were run again on LimeSurvey, on the copy with the bug and on the clean one, and every page was photographed before each step. Each test failed on the copy with the bug, on a page the agent had seen, and passed on the clean one. LimeSurvey is a trademark of LimeSurvey GmbH, which has no part in this project.
+
 ## Who does what
 
 | Step | Done by |
