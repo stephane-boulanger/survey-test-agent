@@ -2,11 +2,12 @@
 //
 //   node bank/run.ts --simulate                       a written script plays the model. Free, and never a result.
 //   node bank/run.ts --record --max-usd 0.50          PAID. Calls the model and keeps its decisions in bank/recordings.
-//   node bank/run.ts                                  plays the recorded decisions again. Free.
+//   node bank/run.ts                                  plays the recorded decisions again on LimeSurvey, runs every test again,
+//                                                     and compares the result with bank/runs. Free.
 //   --mistake, with --simulate: the script first proposes a correction that breaks something else
 //   --model claude-haiku-5-5 (the default), --pass 2 for another recording of the same survey
 
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import "./use-bank.ts";
 import { PLANTED, SURVEY_WITH_BUGS, withBugs } from "./bugs.ts";
@@ -17,10 +18,10 @@ import { publish } from "./limesurvey/server.ts";
 import { rowsOf, type Row } from "./limesurvey/survey-file.ts";
 import { runAll } from "./run-checks.ts";
 import { BANK_SURVEY } from "./survey.ts";
-import type { Model } from "../src/tester/model.ts";
+import type { Model, Reply } from "../src/tester/model.ts";
 
 const { testSurvey } = await import("../src/tester/agent.ts");
-const { Budget, live, recorded, recordingPath, replayed } = await import("../src/tester/model.ts");
+const { Budget, live, recorded, recordingPath } = await import("../src/tester/model.ts");
 const { values: args } = parseArgs({ options: { simulate: { type: "boolean" }, mistake: { type: "boolean" }, record: { type: "boolean" }, "max-usd": { type: "string" }, model: { type: "string", default: "claude-haiku-5-5" }, pass: { type: "string", default: "1" } } });
 if (args.record && !(Number(args["max-usd"]) > 0)) throw new Error("A paid run needs a limit: --max-usd.");
 
@@ -28,12 +29,30 @@ const RECORDINGS = "bank/recordings";
 const OUT = args.simulate ? "out/bank-simulated" : "out/bank";
 const budget = new Budget(Number(args["max-usd"] ?? 0));
 const simulated = args.simulate ? await import("./simulated.ts") : null;
+/** The recorded replies, in order. LimeSurvey shows a help bubble that fades in its own time, so a page the agent saw can
+ * have one line more than today: the requests are not compared, the results are, at the end. */
+function decisions(name: string): Model & { done(): void } {
+  const { calls } = JSON.parse(readFileSync(recordingPath(RECORDINGS, args.model, name), "utf8")) as { calls: { reply: Reply }[] };
+  let at = 0;
+  return {
+    name: args.model,
+    effort: "medium",
+    call() {
+      const next = calls[at++];
+      if (!next) throw new Error(`${name} has ${calls.length} replies, and the run asks for more.`);
+      return Promise.resolve(next.reply);
+    },
+    done() {
+      if (at !== calls.length) throw new Error(`${name} has ${calls.length} replies, and the run used ${at}.`);
+    },
+  };
+}
 type Part = "clean" | "bugs" | "fix";
 function modelFor(part: Part): Model & { done(): void } {
   const name = `${part}-${args.pass}`;
   if (simulated) return { ...simulated.modelFor(part, args.mistake), done() {} };
   // What is already paid for is never paid again: a finished part is played from its recording.
-  return args.record && !existsSync(recordingPath(RECORDINGS, args.model, name)) ? recorded(live(args.model, "medium", budget), RECORDINGS, name, new Date().toISOString(), true) : replayed(RECORDINGS, args.model, name);
+  return args.record && !existsSync(recordingPath(RECORDINGS, args.model, name)) ? recorded(live(args.model, "medium", budget), RECORDINGS, name, new Date().toISOString(), true) : decisions(name);
 }
 
 const SID = { clean: 300900, bugs: 300901, corrected: 300910, single: 300950 };
@@ -97,6 +116,13 @@ try {
   const usd = onClean.usd + onBugs.usd + corrected.fixes.reduce((sum, f) => sum + f.usd, 0);
   for (const t of targets) console.log(`${t.met ? "OK " : "NO "} ${t.what}: ${t.result}`);
   console.log(`The corrected file is ${same ? "the clean one, word for word" : "not word for word the clean one"}. $${usd.toFixed(4)}${args.simulate ? " (simulated)" : ""}`);
+  const kept = `bank/runs/${args.model}-${args.pass}.json`;
+  if (!args.simulate && !args.record) {
+    type Result = { targets: unknown; rows: Row[]; bugs: { bugs: { title: string }[] }; fixes: { fixed: boolean; passing: unknown }[] };
+    const essence = (r: Result) => JSON.stringify([r.targets, r.rows, r.bugs.bugs.map((b) => b.title), r.fixes.map((f) => [f.fixed, f.passing])]);
+    if (essence(JSON.parse(readFileSync(kept, "utf8")) as Result) !== essence({ targets, rows: corrected.rows, bugs: onBugs, fixes: corrected.fixes })) throw new Error(`Not the same result as ${kept}.`);
+    console.log(`Same result as ${kept}.`);
+  }
   mkdirSync(OUT, { recursive: true });
   writeFileSync(`${OUT}/run.json`, `${JSON.stringify({ simulated: Boolean(args.simulate), model: args.model, clean: onClean, bugs: onBugs, shows, fixes: corrected.fixes, rows: corrected.rows, targets, same, usd }, null, 1)}\n`);
 } finally {

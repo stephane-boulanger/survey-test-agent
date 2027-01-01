@@ -7,6 +7,8 @@ export interface Shot {
   file: string;
   box: [number, number, number, number];
 }
+/** The same pages on a computer and on a phone. */
+export type Shots = Record<"wide" | "phone", Shot[]>;
 /** One change made to the survey file. */
 export interface Diff {
   where: string;
@@ -25,8 +27,8 @@ export interface StoryBug {
   /** The text that should be on the last page and is not. */
   missing: string | null;
   /** One picture before each step, and one of the last page. */
-  before: Shot[];
-  after: Shot[];
+  before: Shots;
+  after: Shots;
   fixed: boolean;
   explanation: string;
   diffs: Diff[];
@@ -36,8 +38,6 @@ export interface StoryBug {
   passing: { before: number; after: number; of: number };
 }
 export interface Story {
-  /** True as long as no model has been called: its words were written by hand. */
-  mockup: boolean;
   model: string;
   rules: number;
   planted: number;

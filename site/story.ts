@@ -3,14 +3,15 @@
 
 import { button, el } from "../src/dom.ts";
 import type { Step } from "../src/browser/view.ts";
-import type { Shot, Story, StoryBug } from "./story-data.ts";
+import type { Shot, Shots, Story, StoryBug } from "./story-data.ts";
 
 const FOLDER = "bank";
 const NAMES: Record<string, string> = { "claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-6": "Claude Sonnet 5.6" };
 const CHAPTERS = ["Takes the survey", "Finds a bug", "Proves it", "Corrects it", "Tests again"];
-const phone = matchMedia("(max-width: 760px)");
+const phone = matchMedia("(max-width: 860px)");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const say = (step: Step) => (step.do === "write" ? `Writes “${step.text.length > 40 ? `${step.text.slice(0, 40)}…` : step.text}”` : step.do === "press" ? `Presses ${step.target}` : `Chooses ${step.target}`);
+const pick = (shots: Shots) => shots[phone.matches ? "phone" : "wide"];
 const clock = (seconds: number) => (seconds < 60 ? `${Math.round(seconds)} s` : `${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s`);
 
 class Left extends Error {}
@@ -40,17 +41,13 @@ function timer() {
 }
 
 function screen() {
-  const picture = el("img", { width: "360", height: "540", alt: "" });
+  const picture = el("img", { width: "720", height: "440", alt: "" });
   const mark = el("span", { class: "mark", "aria-hidden": "true" });
   const cursor = el("span", { class: "cursor", "aria-hidden": "true" });
   const title = el("p", { class: "window-title" });
   const band = el("p", { class: "band" });
-  const note = el("p", { class: "note", hidden: "" });
-  const sheet = el("div", { class: "sheet" }, picture, mark, cursor);
-  /** A phone shows part of the page only: the part that matters. */
-  const PART = 250 / 540;
-  const aim = ([, y, , h]: Shot["box"]) => sheet.style.setProperty("--shift", `${-100 * Math.max(0, Math.min(1 - PART, y - 0.02, y + h / 2 - PART / 2))}%`);
-  const node = el("div", { class: "window" }, el("div", { class: "window-bar" }, title, el("p", { class: "tool" }, "LimeSurvey")), el("div", { class: "screen" }, sheet, note), band);
+  const note = el("p", { class: "missing", hidden: "" });
+  const node = el("div", { class: "window" }, el("div", { class: "window-bar" }, title, el("p", { class: "tool" }, "LimeSurvey")), el("div", { class: "screen" }, picture, mark, cursor, note), band);
   const place = (target: HTMLElement, [x, y, w, h]: Shot["box"]) => Object.assign(target.style, { left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` });
   return {
     node,
@@ -58,7 +55,6 @@ function screen() {
       title.textContent = name;
       picture.src = `${FOLDER}/${shot.file}`;
       picture.alt = "";
-      aim(shot.box);
       mark.hidden = true;
       note.hidden = true;
       const [x, y, w, h] = shot.box;
@@ -73,13 +69,12 @@ function screen() {
       picture.src = `${FOLDER}/${shot.file}`;
       picture.alt = `A LimeSurvey page. ${found}`;
       place(mark, shot.box);
-      aim(shot.box);
       mark.className = `mark ${verdict === "passes" ? "good" : ""}`;
       mark.hidden = false;
       cursor.classList.remove("on");
       band.className = `band ${verdict ?? ""}`;
       band.textContent = verdict === "fails" ? "✗ Test fails" : verdict === "passes" ? "✓ Same test passes" : "";
-      note.textContent = missing ? `Skipped: “${missing}”` : "";
+      note.textContent = missing ? `Missing: “${missing}”` : "";
       note.hidden = !missing;
     },
   };
@@ -137,7 +132,7 @@ export function storyPlayer(story: Story) {
     table.classList.add("poster");
     chapter(-1);
     count.textContent = "";
-    view.page("Customer survey", bugs[0]!.after.at(-1)!, "", false);
+    view.page("Customer survey", pick(bugs[0]!.before).at(-1)!, "", false);
     show("One agent, from the first click to the fix", el("p", {}, `It gets ${story.rules} written rules and the survey. Nobody tells it that ${story.planted} bugs were planted there.`), el("p", {}, "You will see each bug, the test that proves it, the correction, and the same test again."));
     controls.replaceChildren(button("▶ Watch the whole story", "first", () => void play()));
   }
@@ -149,20 +144,20 @@ export function storyPlayer(story: Story) {
     count.textContent = "";
     const last = bugs.at(-1)!;
     const fixed = bugs.filter((b) => b.fixed).length;
-    view.end("Survey, corrected", last.after.at(-1)!, last.fixed ? "passes" : null, last.found);
+    view.end("Survey, corrected", pick(last.after).at(-1)!, last.fixed ? "passes" : null, last.found);
     const fact = (main: string, text: string) => el("li", {}, el("b", {}, main), ` ${text}`);
     show(
-      story.mockup ? "The result of the real run will be here" : `${story.found} of ${story.planted} bugs found, ${fixed} corrected`,
+      `${story.found} of ${story.planted} bugs found, ${fixed} corrected`,
       el(
         "ul",
         { class: "sums" },
-        // The words of a mockup were written by hand: it has no result to show.
-        fact(story.mockup ? "–" : `${bugs[0]!.passing.before} → ${last.passing.after}`, `of ${last.passing.of} tests pass`),
-        fact(story.mockup ? "–" : String(story.falseAlarms), `false alarm${story.falseAlarms === 1 ? "" : "s"}`),
-        fact(story.mockup ? "–" : `${story.tried} of ${story.toTry}`, "planned checks done"),
-        fact(story.mockup ? "–" : `$${story.usd.toFixed(2)}`, story.mockup ? "cost and time" : `and ${clock(story.seconds)} of ${model}`),
+        fact(`${bugs[0]!.passing.before} → ${last.passing.after}`, `of ${last.passing.of} tests pass`),
+        fact(String(story.falseAlarms), `false alarm${story.falseAlarms === 1 ? "" : "s"}`),
+        fact(`${story.tried} of ${story.toTry}`, "planned checks done"),
+        fact(`$${story.usd.toFixed(2)}`, `and ${clock(story.seconds)} of ${model}`),
       ),
-      el("ol", { class: "list" }, ...bugs.map((b) => el("li", {}, el("b", {}, b.title), el("span", {}, b.fixed ? b.explanation : "Not corrected.")))),
+      el("ol", { class: "list" }, ...bugs.map((b) => el("li", {}, b.title))),
+      el("details", {}, el("summary", {}, "How it explains each correction"), el("ol", { class: "list" }, ...bugs.map((b) => el("li", {}, b.fixed ? b.explanation : "Not corrected.")))),
     );
     controls.replaceChildren(button("↻ Watch again", "first", () => void play()));
   }
@@ -186,7 +181,7 @@ export function storyPlayer(story: Story) {
     if (phone.matches) scrollTo({ top: 0, behavior: "instant" });
     try {
       for (const [i, bug] of bugs.entries()) {
-        await preload([...bug.before, ...bug.after]);
+        await preload([...pick(bug.before), ...pick(bug.after)]);
         await scene(bug, i, wait);
       }
       summary();
@@ -198,24 +193,24 @@ export function storyPlayer(story: Story) {
   async function scene(bug: StoryBug, at: number, wait: (ms: number) => Promise<void>) {
     const first = at === 0;
     const steps = bug.steps;
-    count.textContent = `${story.mockup ? "Mockup · " : ""}Bug ${at + 1} of ${bugs.length}`;
+    count.textContent = `Bug ${at + 1} of ${bugs.length}`;
     chapter(0);
     const name = `Customer survey${bug.lang === "fr" ? ", in French" : ""}`;
     show("The agent takes the survey", el("p", {}, first ? "It answers like a customer would, and compares every page with the rules." : bug.lang === "fr" ? "Now in French." : "It goes on, with other answers."));
     for (const [n, step] of steps.entries()) {
-      view.page(name, bug.before[n]!, say(step));
-      await wait(Math.min(first ? 1100 : 700, 5000 / steps.length));
+      view.page(name, pick(bug.before)[n]!, say(step));
+      await wait(Math.min(first ? 1100 : 700, 6500 / steps.length));
     }
     const today = el("p", {}, el("b", {}, "Today: "), bug.found);
     const said = el("p", { class: "said" }, bug.title);
     if (first) {
       chapter(1);
-      view.end(name, bug.before.at(-1)!, null, bug.found, bug.missing);
+      view.end(name, pick(bug.before).at(-1)!, null, bug.found, bug.missing);
       show("It finds a bug", said, el("p", { class: "rule" }, el("b", {}, "The rule. "), bug.rule));
       await wait(5500);
     }
     chapter(2);
-    view.end(name, bug.before.at(-1)!, "fails", bug.found, bug.missing);
+    view.end(name, pick(bug.before).at(-1)!, "fails", bug.found, bug.missing);
     if (first) show("It writes a test, and code runs it", el("p", {}, `${steps.length === 1 ? "One step" : `${steps.length} steps`} from the first page, in a fresh browser. Then:`), el("p", { class: "expects" }, bug.expects), today);
     else show("Another bug, and the test that proves it", said, el("p", { class: "expects" }, bug.expects), today);
     await wait(first ? 5000 : 4500);
@@ -225,15 +220,15 @@ export function storyPlayer(story: Story) {
       await wait(4000);
       return;
     }
-    show("It corrects the survey file", ...bug.rejected.map((why) => el("p", { class: "sent-back" }, `A first proposal was sent back: ${why === "broke something" ? "it broke another test" : why}.`)), el("p", { class: "said" }, `“${bug.explanation}”`), ...bug.diffs.map(diff));
+    show("It corrects the survey file", ...bug.rejected.map((why) => el("p", { class: "sent-back" }, `A first proposal was sent back: ${why === "broke something" ? "it broke another test" : why}.`)), ...bug.diffs.map(diff), el("p", { class: "words" }, el("b", {}, "In its words: "), bug.explanation));
     await wait(first ? 6000 : 4200);
     chapter(4);
     show("Same test, on the corrected survey", el("p", {}, "The correction is now in LimeSurvey. Code runs the same steps again."));
     for (const [n, step] of steps.entries()) {
-      view.page("Survey, corrected", bug.after[n]!, say(step));
+      view.page("Survey, corrected", pick(bug.after)[n]!, say(step));
       await wait(Math.min(350, 2000 / steps.length));
     }
-    view.end("Survey, corrected", bug.after.at(-1)!, "passes", "");
+    view.end("Survey, corrected", pick(bug.after).at(-1)!, "passes", "");
     const { before, after, of } = bug.passing;
     show("It passes, and nothing else broke", el("p", {}, `The whole series runs again: ${of} tests written from the rules before any bug was planted. This bug had made ${after - before === 1 ? "one" : after - before} of them fail.`), el("p", { class: "series" }, el("b", {}, `${before} → ${after}`), ` of ${of} pass`), el("progress", { max: String(of), value: String(after), "aria-label": "Tests that pass" }));
     await wait(first ? 4000 : 2400);
@@ -242,25 +237,15 @@ export function storyPlayer(story: Story) {
   poster();
   return el(
     "section",
-    { class: "story", "aria-label": "The whole story" },
-    story.mockup ? el("p", { class: "mockup", role: "note" }, el("b", {}, "Mockup."), " The LimeSurvey pages and the tests are real. The agent’s words and corrections were written by hand, and will be replaced by a recorded run.") : null,
+    { class: "story", id: "story", "aria-label": "The whole story" },
     head,
     table,
     status,
   );
 }
 
-async function start() {
+export async function loadStory(): Promise<Story> {
   const response = await fetch(`${FOLDER}/story.json`);
-  if (!response.ok) throw new Error(String(response.status));
-  const story = (await response.json()) as Story;
-  document.querySelector("#story")!.replaceChildren(
-    el(
-      "div",
-      { class: "night" },
-      el("div", { class: "hero" }, el("h1", {}, "It finds the bug, fixes it, and tests again"), el("p", {}, "An AI agent checks the customer survey of an online bank before it goes out. The survey runs in LimeSurvey, a real survey tool. Norvane Bank is fictional.")),
-      storyPlayer(story),
-    ),
-  );
+  if (!response.ok) throw new Error(`The story answered ${response.status}.`);
+  return (await response.json()) as Story;
 }
-start().catch(() => document.querySelector("#story")!.replaceChildren(el("p", { class: "broken", role: "alert" }, "The story could not load.")));

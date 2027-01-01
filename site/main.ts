@@ -1,7 +1,7 @@
 import { el } from "../src/dom.ts";
 import { loadSummary, type CaseLine, type ModelResult, type Summary } from "./data.ts";
 import { game } from "./game.ts";
-import { limeSurvey, loadReplay } from "./limesurvey.ts";
+import { loadStory, storyPlayer } from "./story.ts";
 
 const REPO = "https://github.com/stephane-boulanger/survey-test-agent";
 const NAMES: Record<string, string> = { "claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-6": "Claude Sonnet 5.6" };
@@ -80,7 +80,7 @@ function lessons() {
 
 async function start() {
   const page = document.querySelector("#page")!;
-  const [summary, replay] = await Promise.all([loadSummary(), loadReplay()]);
+  const [summary, story] = await Promise.all([loadSummary(), loadStory()]);
   const play = game(summary.cases);
   const { bugs, found, falseAlarms } = all(summary.models[0]!, summary.cases);
   page.replaceChildren(
@@ -91,19 +91,25 @@ async function start() {
       el(
         "div",
         { class: "night" },
-        el("div", { class: "hero" }, el("h1", {}, "Find the bug before the agent does"), el("p", {}, "This AI agent takes a survey like a customer would. ", el("b", {}, `${bugs} bugs planted, ${found} found, ${falseAlarms || "no"} false alarm${falseAlarms > 1 ? "s" : ""}`), ` with ${name(summary.chosen)}. Your turn, or `, link("#limesurvey", "see it on LimeSurvey"), ".")),
+        el("div", { class: "hero" }, el("h1", {}, "It finds the bug, fixes it, and tests again"), el("p", {}, "An AI agent checks the customer survey of a fictional bank before it goes out, in LimeSurvey, a real survey tool.")),
+        storyPlayer(story),
+      ),
+      el(
+        "div",
+        { class: "night turn" },
+        el("div", { class: "hero" }, el("h2", {}, "Now find the bug before the agent does"), el("p", {}, "Another survey, for a night train. ", el("b", {}, `${bugs} bugs planted, ${found} found, ${falseAlarms || "no"} false alarm${falseAlarms > 1 ? "s" : ""}`), ` with ${name(summary.chosen)}. Your turn.`)),
         play.node,
       ),
-      limeSurvey(replay),
       how(),
       results(summary),
       lessons(),
     ),
-    el("footer", {}, el("p", {}, "A project by ", link("https://github.com/stephane-boulanger", "Stéphane Boulanger"), ". Velane Night Trains, its routes and its survey are fictional."), link(REPO, "Read how it works")),
+    el("footer", {}, el("p", {}, "A project by ", link("https://github.com/stephane-boulanger", "Stéphane Boulanger"), ". Norvane Bank, Velane Night Trains and their surveys are fictional. ", link("https://www.limesurvey.org", "LimeSurvey"), " has no part in this project."), link(REPO, "Read how it works")),
   );
   const asked = new URLSearchParams(location.search).get("survey");
   const survey = summary.cases.find((c) => String(c.number) === asked);
   await (survey ? play.open(survey.id) : play.easy());
+  if (survey) document.getElementById("game")?.scrollIntoView();
   // The sections are written by this script: the browser could not go to one of them by itself.
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
