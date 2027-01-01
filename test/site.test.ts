@@ -8,6 +8,7 @@ import { build, preview, type PreviewServer } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { answersAt, EASY, hint } from "../site/clues.ts";
 import type { CaseFile, Summary } from "../site/data.ts";
+import type { Story } from "../site/story-data.ts";
 
 const { cases } = JSON.parse(readFileSync("public/data/summary.json", "utf8")) as Summary;
 const caseFile = (id: string) => JSON.parse(readFileSync(`public/data/${id}.json`, "utf8")) as CaseFile;
@@ -74,7 +75,7 @@ describe("the demo page", () => {
       await page.getByRole("button", { name: /^Survey 4,/ }).click();
       await page.getByRole("heading", { name: "Survey 4: what is wrong with it?" }).waitFor();
       await page.waitForTimeout(1200);
-      expect(await page.locator(".window-title").innerText()).toBe("Your visit");
+      expect(await page.locator("#game .window-title").innerText()).toBe("Your visit");
       expect(await page.locator(".score").innerText()).toContain("Pages you read: 1 ·");
     }, "?survey=1");
   });
@@ -135,13 +136,13 @@ describe("the demo page", () => {
     await visit(async (page) => {
       await page.getByRole("button", { name: "Watch the agent test it" }).dblclick();
       await page.waitForTimeout(1200);
-      expect(await page.locator(".side h2").innerText()).toBe("Watch the agent find it");
+      expect(await page.locator("#game .side h2").innerText()).toBe("Watch the agent find it");
       await page.getByRole("button", { name: "Skip to the result" }).click();
       await page.getByText("The test it wrote, in Playwright").click();
       await page.getByRole("button", { name: "Next survey" }).click();
       await page.getByRole("heading", { name: "Survey 3: what is wrong with it?" }).waitFor();
-      await expect.poll(() => page.locator(".side h2").evaluate((h) => h.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
-      expect(await page.locator(".side h2").evaluate((h) => h.getBoundingClientRect().bottom < innerHeight)).toBe(true);
+      await expect.poll(() => page.locator("#game .side h2").evaluate((h) => h.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+      expect(await page.locator("#game .side h2").evaluate((h) => h.getBoundingClientRect().bottom < innerHeight)).toBe(true);
     }, "?survey=2", { viewport: { width: 1440, height: 900 } });
   });
 
@@ -192,7 +193,7 @@ describe("the demo page", () => {
       expect(await page.getByRole("radio").count()).toBe(0);
       const readme = readFileSync("README.md", "utf8");
       expect(readme).toContain("25 bugs planted, 25 found, not one false alarm");
-      expect(await page.locator(".hero").innerText()).toContain("25 bugs planted, 25 found, no false alarm");
+      expect(await page.locator(".turn .hero").innerText()).toContain("25 bugs planted, 25 found, no false alarm");
       const row = async (name: string) => (await page.getByRole("row", { name }).getByRole("cell").allInnerTexts()).join(" | ");
       expect(readme).toContain("| Planted bugs found | **25 of 25** | 23 of 25 |");
       expect(await row("Planted bugs found")).toBe("25 of 25 | 23 of 25");
@@ -225,9 +226,9 @@ describe("the demo page", () => {
         if (i === 1) await page.getByRole("button", { name: "Watch the agent" }).click();
         // No click on "Watch the agent": it follows the right answer by itself.
         await page.getByRole("heading", { name: "You found it. So did the agent." }).waitFor({ timeout: 20_000 });
-        expect(await page.locator(".band").allInnerTexts()).toEqual(["✗ Test fails", "✓ Test passes"]);
+        expect(await page.locator("#game .band").allInnerTexts()).toEqual(["✗ Test fails", "✓ Test passes"]);
         expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("H2");
-        await expect.poll(() => page.locator("section > [role=status]").textContent()).toBe("Fails on this survey. Passes on the fixed one.");
+        await expect.poll(() => page.locator("#game > [role=status]").textContent()).toBe("Fails on this survey. Passes on the fixed one.");
         await page.keyboard.press("Tab");
         await page.keyboard.press("Enter");
       }
@@ -242,6 +243,7 @@ describe("the demo page", () => {
     await visit(async (page) => {
       const box = (selector: string) => page.locator(selector).first().evaluate((e) => e.getBoundingClientRect().toJSON() as DOMRect);
       await page.locator(".answer").first().waitFor();
+      await page.evaluate(() => document.querySelector("#game")!.scrollIntoView({ block: "start", behavior: "instant" }));
       expect((await box(".answers")).bottom).toBeLessThan((await box(".stage")).top);
       expect((await box(".stage")).top).toBeLessThan(700);
       // The whole question shows, down to its button, and one tap goes back to the answers.
@@ -251,14 +253,14 @@ describe("the demo page", () => {
       await survey.getByLabel("10", { exact: true }).waitFor();
       await expect.poll(() => survey.locator("html").evaluate((html) => html.scrollHeight - html.clientHeight)).toBe(0);
       await page.getByRole("button", { name: "Seen it? Give your answer" }).click();
-      await expect.poll(async () => (await box(".side h2")).top).toBeGreaterThanOrEqual(0);
+      await expect.poll(async () => (await box("#game .side h2")).top).toBeGreaterThanOrEqual(0);
       for (const [i, { id }] of EASY.entries()) {
         await page.getByRole("button", { name: answersAt(i).find((a) => a.id === id)!.text }).click();
         await page.getByRole("heading", { name: "You found it. So did the agent." }).waitFor({ timeout: 20_000 });
         await expect.poll(async () => (await box(".stage")).top).toBeGreaterThanOrEqual(0);
         expect((await box(".band.passes")).bottom).toBeLessThanOrEqual(844);
         await page.getByRole("button", { name: /^(Next bug|Play all 23 surveys)$/ }).click();
-        await expect.poll(async () => (await box(".side h2")).top).toBeLessThan(400);
+        await expect.poll(async () => (await box("#game .side h2")).top).toBeLessThan(400);
       }
     }, "", { viewport: { width: 390, height: 844 } });
   }, 60_000);
@@ -279,5 +281,75 @@ describe("the demo page", () => {
       const others = answers.filter((a) => a.id !== id).flatMap((a) => caseFile(a.id).breaks);
       expect(caseFile(id).breaks.filter((rule) => others.includes(rule))).toEqual([]);
     }
+  });
+});
+
+describe("the whole story on LimeSurvey", () => {
+  const story = JSON.parse(readFileSync("public/bank/story.json", "utf8")) as Story;
+  const run = JSON.parse(readFileSync("bank/runs/claude-haiku-5-5-1.json", "utf8")) as { bugs: { bugs: { title: string }[] }; fixes: { fixed: boolean; attempts: { proposal: { explanation: string } }[] }[]; usd: number };
+
+  test("shows the recorded run, in the agent's own words", () => {
+    expect(story.bugs.map((b) => b.title)).toEqual(run.bugs.bugs.map((b) => b.title));
+    expect(story.bugs.map((b) => b.explanation)).toEqual(run.fixes.map((f) => f.attempts.at(-1)!.proposal.explanation));
+    expect(story.bugs.map((b) => b.fixed)).toEqual(run.fixes.map((f) => f.fixed));
+    expect(story.usd).toBe(run.usd);
+    const { found, planted, falseAlarms, usd, seconds } = story;
+    expect([found, planted, falseAlarms, Math.round(usd * 100), Math.round(seconds / 60)]).toEqual([4, 4, 0, 4, 3]);
+    expect(readFileSync("README.md", "utf8")).toContain("4 found, 4 corrected, no false alarm. Three minutes of Claude Haiku 5.5, four cents.");
+  });
+
+  test("every step has its picture, before and after, for a computer and for a phone", () => {
+    for (const { steps, before, after } of story.bugs)
+      for (const shots of [before.wide, before.phone, after.wide, after.phone]) {
+        expect(shots).toHaveLength(steps.length + 1);
+        for (const { file, box } of shots) {
+          expect(readFileSync(`public/bank/${file}`).subarray(8, 12).toString()).toBe("WEBP");
+          expect(box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= 1.001 && box[1] + box[3] <= 1.001).toBe(true);
+        }
+      }
+  });
+
+  test.concurrent.for([[1280, 800], [390, 844]] as const)("one click plays it to the end, %i wide, with nothing from outside", { timeout: 60_000 }, async ([width, height]) => {
+    await visit(
+      async (page) => {
+        const asked: string[] = [];
+        page.on("request", (r) => asked.push(r.url()));
+        const section = page.locator("#story");
+        const bands = new Set<string>();
+        await page.clock.install();
+        await section.getByRole("button", { name: "Watch the whole story" }).click();
+        await expect
+          .poll(
+            async () => {
+              await page.clock.runFor(500);
+              bands.add(`${await section.locator(".count").innerText()} ${await section.locator(".band").innerText()}`);
+              return section.getByRole("button", { name: "Watch again" }).count();
+            },
+            { timeout: 50_000, interval: 1 },
+          )
+          .toBe(1);
+        for (const i of story.bugs.keys()) for (const band of ["✗ Test fails", "✓ Same test passes"]) expect(bands).toContain(`Bug ${i + 1} of ${story.bugs.length} ${band}`);
+        expect(await section.locator(".card h2").innerText()).toBe(`${story.found} of ${story.planted} bugs found, ${story.bugs.filter((b) => b.fixed).length} corrected`);
+        expect(asked.filter((url) => !url.startsWith(address) && !url.startsWith("data:"))).toEqual([]);
+      },
+      "",
+      { viewport: { width, height } },
+    );
+  });
+
+  test("can be paused, and skipped", async () => {
+    await visit(async (page) => {
+      const section = page.locator("#story");
+      await section.getByRole("button", { name: "Watch the whole story" }).click();
+      await expect.poll(() => section.locator(".band").innerText()).not.toBe("");
+      await section.getByRole("button", { name: "Pause" }).click();
+      const band = await section.locator(".band").innerText();
+      await page.waitForTimeout(1500);
+      expect(await section.locator(".band").innerText()).toBe(band);
+      await section.getByRole("button", { name: "Go on" }).click();
+      await expect.poll(() => section.locator(".band").innerText()).not.toBe(band);
+      await section.getByRole("button", { name: "Skip to the result" }).click();
+      await section.getByRole("button", { name: "Watch again" }).waitFor();
+    });
   });
 });
