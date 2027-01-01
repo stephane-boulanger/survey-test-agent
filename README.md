@@ -14,7 +14,7 @@ It takes the survey in a real browser, like a customer would. For every bug it f
 
 ## Why I built it
 
-I automated customer surveys at AXA Banque, then managed the website and app surveys at SNCF Connect. Before a survey goes out, someone has to click through every path, in every language. It is slow, and small mistakes slip through.
+I have worked on customer surveys for years. Before a survey goes out, someone has to click through every path, in every language. It is slow, and small mistakes slip through.
 
 An AI agent can do the clicking, but I didn't want to take its word for it. So each bug comes with a test anyone can run: same steps, fresh browser, and you see for yourself.
 
