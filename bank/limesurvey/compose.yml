@@ -1,0 +1,21 @@
+# LimeSurvey on this computer only. Passwords come from bank/limesurvey/.env, which is never committed:
+#   DB_PASSWORD=...
+#   ADMIN_PASSWORD=...
+name: survey-test-agent
+services:
+  limesurvey:
+    image: martialblog/limesurvey:7.15.1-261217-apache
+    depends_on: [db]
+    ports: ["127.0.0.1:8090:8080"]
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      PUBLIC_URL: http://127.0.0.1:8090
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_USER: limesurvey
+      MARIADB_DATABASE: limesurvey
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
